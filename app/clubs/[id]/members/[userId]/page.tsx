@@ -6,6 +6,7 @@ import { useStore, useClub } from "@/lib/store";
 import { SHELVES, shelfBooks } from "@/lib/shelves";
 import { progressLabel, snapDown } from "@/lib/progress";
 import { ShelfBook } from "@/components/shelf";
+import { HostRole } from "@/components/host-role";
 import { Avatar, BookCover, ButtonLink, Card, ClubImage, SectionTitle, TopBar } from "@/components/ui";
 
 const ROW = 12;
@@ -16,7 +17,7 @@ const ROW = 12;
 // open it, because their shelves and memberships aren't visible to them.
 export default function MemberProfile({ params }: { params: Promise<{ id: string; userId: string }> }) {
   const { id, userId } = use(params);
-  const { club, book } = useClub(id);
+  const { club, book, isHost } = useClub(id);
   const { db } = useStore();
   if (!club) return null;
 
@@ -63,6 +64,13 @@ export default function MemberProfile({ params }: { params: Promise<{ id: string
             </div>
           )}
         </div>
+
+        {isHost && (
+          <>
+            <SectionTitle>Hosting</SectionTitle>
+            <HostRole club={club} user={user} />
+          </>
+        )}
 
         {book && (
           <>

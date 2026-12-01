@@ -214,10 +214,10 @@ export async function loadRemote(supabase: SupabaseClient, userId: string): Prom
   // Privacy rules return only clubs you're in, plus clubs open to new members.
   const clubsRes = await supabase
     .from("clubs")
-    .select("id, name, description, neighbourhood, cadence, open_to_members, size_cap, current_book_id, content, updated_at")
+    .select("id, name, description, neighbourhood, cadence, open_to_members, size_cap, current_book_id, content, created_by, updated_at")
     .order("created_at", { ascending: false });
   if (clubsRes.error) throw clubsRes.error;
-  const clubRows = (clubsRes.data ?? []) as (ClubRow & { updated_at: string })[];
+  const clubRows = (clubsRes.data ?? []) as (ClubRow & { created_by: string; updated_at: string })[];
 
   const membersRes = clubRows.length
     ? await supabase.from("club_members").select("club_id, user_id, role, progress").in("club_id", clubRows.map((c) => c.id)).order("joined_at")
@@ -263,6 +263,7 @@ export async function loadRemote(supabase: SupabaseClient, userId: string): Prom
       r,
       memberRows.filter((m) => m.club_id === r.id).map((m) => ({ userId: m.user_id, role: m.role, progress: m.progress })),
     );
+    club.createdBy = r.created_by;
     club.joinRequests = incoming
       .filter((q) => q.club_id === r.id && !club.members.some((m) => m.userId === q.user_id))
       .map((q): JoinRequest => ({ userId: q.user_id, note: q.note, at: q.created_at }));

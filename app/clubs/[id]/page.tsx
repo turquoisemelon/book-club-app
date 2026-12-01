@@ -191,6 +191,7 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
             })}
           </div>
         </Card>
+        {isHost && club.members.length > 1 && <p className="mt-2 px-1 text-xs text-muted">Tap someone to make them a host too.</p>}
 
         {isHost && (
           <>
