@@ -26,7 +26,7 @@ Run each file in [`supabase/migrations`](../supabase/migrations) once, in number
 | [`0006_progress_percent.sql`](../supabase/migrations/0006_progress_percent.sql) | Reading progress in quarters of the book (25/50/75/100%) instead of chapters. Run after the app update that uses quarters is live. |
 | [`0007_avatars.sql`](../supabase/migrations/0007_avatars.sql) | Profile pictures |
 | [`0009_join_requests.sql`](../supabase/migrations/0009_join_requests.sql) | "Ask to join" from the directory: requests hosts can approve or decline |
-| [`0010_co_hosts.sql`](../supabase/migrations/0010_co_hosts.sql) | Co-hosts: a club always keeps at least one host when hosts change roles |
+| [`0010_co_hosts.sql`](../supabase/migrations/0010_co_hosts.sql) | Co-hosts: a club always keeps at least one host, and the person who started it can only step down themselves |
 
 When a new file appears here in a later update, run just that one. Running a file twice does no harm.
 

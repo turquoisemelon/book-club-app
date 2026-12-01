@@ -205,6 +205,11 @@ export function canStepDown(club: Club, userId: string) {
   return isHostOf(club, userId) && club.members.filter((m) => m.role === "host").length > 1;
 }
 
+// The club's creator can step down, but other hosts can't remove them.
+export function canRemoveHost(club: Club, userId: string, by: string) {
+  return userId === by || !club.createdBy || club.createdBy !== userId;
+}
+
 export function canDeleteThread(club: Club, thread: Thread, userId: string) {
   return isHostOf(club, userId) || (!!thread.createdBy && thread.createdBy === userId);
 }
@@ -249,6 +254,7 @@ export const actions = {
       id,
       ...input,
       sizeCap: 12,
+      createdBy: db.meId,
       members: [{ userId: db.meId, role: "host", progress: 0 }],
       polls: [],
       meetups: [],
@@ -277,13 +283,14 @@ export const actions = {
   },
 
   // Any host can make a member a host, or take it back (their own included),
-  // as long as the club keeps at least one host.
+  // as long as the club keeps at least one host. Nobody but the club's
+  // creator can take hosting away from the creator.
   setRole(db: DB, clubId: string, userId: string, role: Role) {
     const club = clubIn(db, clubId);
     if (!isHostOf(club, db.meId)) return;
     const member = club.members.find((m) => m.userId === userId);
     if (!member || member.role === role) return;
-    if (role === "member" && !canStepDown(club, userId)) return;
+    if (role === "member" && (!canStepDown(club, userId) || !canRemoveHost(club, userId, db.meId))) return;
     member.role = role;
   },
 

@@ -184,6 +184,7 @@ export function makeSampleDB(now = new Date()): DB {
     cadence: "Every 3 weeks",
     openToMembers: false,
     sizeCap: 10,
+    createdBy: "u-me",
     members: [
       { userId: "u-me", role: "host", progress: 25 },
       { userId: "u-priya", role: "member", progress: 50 },

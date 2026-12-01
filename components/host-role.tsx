@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { actions, canStepDown, useStore } from "@/lib/store";
+import { actions, canRemoveHost, canStepDown, useStore } from "@/lib/store";
 import type { Club, User } from "@/lib/types";
 import { Button, Card } from "./ui";
 
@@ -42,7 +42,7 @@ export function HostRole({ club, user }: { club: Club; user: User }) {
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           <li>They can change the club&apos;s details, current book and settings.</li>
           <li>They can open and close polls, approve join requests and reset the invite link.</li>
-          <li>They can make other members hosts, or take it back, including from you.</li>
+          <li>They can make other members hosts, or take it back{club.createdBy === db.meId ? " (but never from you, since you started the club)" : ""}.</li>
           <li>They can delete the club.</li>
         </ul>
         <div className="flex gap-2 pt-1">
@@ -55,6 +55,10 @@ export function HostRole({ club, user }: { club: Club; user: User }) {
         </div>
       </Card>
     );
+  }
+
+  if (!canRemoveHost(club, user.id, db.meId)) {
+    return <Card className="text-sm text-muted">{user.name} started {club.name}, so they stay a host unless they step down themselves.</Card>;
   }
 
   if (!canStepDown(club, user.id)) {

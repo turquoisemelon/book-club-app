@@ -132,6 +132,8 @@ export type Club = {
   joinRequests: JoinRequest[];
   // Optional so clubs saved before this field existed keep loading.
   pastReads?: PastRead[];
+  // Who started the club. Other hosts can't remove them as host.
+  createdBy?: string;
 };
 
 export type ShelfEntry = {
