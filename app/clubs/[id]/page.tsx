@@ -12,6 +12,7 @@ import { DeleteClub } from "@/components/delete-club";
 import { ClubDetails } from "@/components/club-details";
 import { CoverSheet } from "@/components/cover-picker";
 import { CurrentReadForm } from "@/components/current-read-form";
+import { FinishRead } from "@/components/finish-read";
 import { JoinRequests } from "@/components/join-requests";
 import { AiLabel, Avatar, BookCover, Button, ButtonLink, Card, SectionTitle, SparkleIcon, Toggle, TopBar } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -22,6 +23,7 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
   const { mutate } = useStore();
   const [settingBook, setSettingBook] = useState(false);
   const [editingCover, setEditingCover] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   if (!club) return null;
 
   const next = club.meetups.find((m) => new Date(m.date) > new Date());
@@ -82,14 +84,21 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                 <h3 className="font-serif text-xl font-semibold leading-tight">{book.title}</h3>
                 <p className="text-sm text-muted">{book.author}</p>
                 {book.blurb && <p className="mt-2 text-sm leading-snug">{book.blurb}</p>}
-                {isHost && (
-                  <button onClick={() => setEditingCover(true)} className="mt-2 text-sm font-medium text-accent">
-                    Change cover
-                  </button>
+                {isHost && !finishing && (
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <button onClick={() => setEditingCover(true)} className="text-sm font-medium text-accent">
+                      Change cover
+                    </button>
+                    <button onClick={() => setFinishing(true)} className="text-sm font-medium text-accent">
+                      Finish this book
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
-            {me && (
+            {isHost && finishing ? (
+              <FinishRead club={club} book={book} onDone={() => setFinishing(false)} />
+            ) : me && (
               <div className="mt-4 border-t border-line pt-4">
                 <ProgressPicker clubId={id} progress={me.progress} />
               </div>
