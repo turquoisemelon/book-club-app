@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { Book, Club, DB, Draft, Meetup, Post, Rsvp, ShelfEntry, Thread } from "./types";
+import type { Book, Club, DB, Draft, Meetup, Post, Role, Rsvp, ShelfEntry, Thread } from "./types";
 import { DB_VERSION, makeSampleDB } from "./sample-data";
 import { questionsFor, recapFor, reminderFor, scheduleFor, shortlistFor } from "./cohost";
 import { spanLabel } from "./progress";
@@ -200,6 +200,11 @@ function isHostOf(club: Club, userId: string) {
   return club.members.some((m) => m.userId === userId && m.role === "host");
 }
 
+// A club always keeps at least one host.
+export function canStepDown(club: Club, userId: string) {
+  return isHostOf(club, userId) && club.members.filter((m) => m.role === "host").length > 1;
+}
+
 export function canDeleteThread(club: Club, thread: Thread, userId: string) {
   return isHostOf(club, userId) || (!!thread.createdBy && thread.createdBy === userId);
 }
@@ -269,6 +274,17 @@ export const actions = {
     const club = clubIn(db, clubId);
     club.joinRequests = club.joinRequests.filter((r) => r.userId !== userId);
     if (approve && !club.members.some((m) => m.userId === userId)) club.members.push({ userId, role: "member", progress: 0 });
+  },
+
+  // Any host can make a member a host, or take it back (their own included),
+  // as long as the club keeps at least one host.
+  setRole(db: DB, clubId: string, userId: string, role: Role) {
+    const club = clubIn(db, clubId);
+    if (!isHostOf(club, db.meId)) return;
+    const member = club.members.find((m) => m.userId === userId);
+    if (!member || member.role === role) return;
+    if (role === "member" && !canStepDown(club, userId)) return;
+    member.role = role;
   },
 
   setOpen(db: DB, clubId: string, open: boolean) {
