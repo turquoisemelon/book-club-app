@@ -1,46 +1,51 @@
+"use client";
+
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
+import { LanguagePicker } from "./language-picker";
 import { APP_NAME, DrawnCover, Logo } from "./brand";
 import { ButtonLink, SparkleIcon } from "./ui";
 
 // What a signed-out visitor sees at the home page.
 export function Landing() {
+  const { t } = useI18n();
   return (
     <main className="overflow-hidden pb-10">
       <header className="flex items-center justify-between px-5 pb-2 pt-6">
         <Logo />
         <ButtonLink href="/sign-in" variant="secondary" size="sm">
-          Sign in
+          {t("Sign in")}
         </ButtonLink>
       </header>
 
       <section className="px-5 pt-8">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          For book clubs that actually meet
+          {t("For book clubs that actually meet")}
         </p>
         <h1 className="mt-4 font-serif text-[38px] font-semibold leading-[1.05] tracking-tight">
-          Your club, <span className="italic text-accent">minus the admin.</span>
+          {t("Your club,")} <span className="italic text-accent">{t("minus the admin.")}</span>
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
-          Pick the next book, set the date and keep the talk spoiler-free, all in one place. Your AI co-host drafts the reminders, and nothing goes out until you approve it.
+          {t("Pick the next book, set the date and keep the talk spoiler-free, all in one place. Your AI co-host drafts the reminders, and nothing goes out until you approve it.")}
         </p>
         <div className="mt-6 space-y-3">
           <ButtonLink href="/sign-in" className="w-full">
-            Start your club
+            {t("Start your club")}
           </ButtonLink>
-          <p className="text-center text-xs text-muted">No app to download. Works on any phone.</p>
+          <p className="text-center text-xs text-muted">{t("No app to download. Works on any phone.")}</p>
         </div>
       </section>
 
       <HeroPreview />
 
       <section className="px-5 pt-14">
-        <h2 className="font-serif text-2xl font-semibold leading-tight">From group chat chaos to a club that runs itself</h2>
+        <h2 className="font-serif text-2xl font-semibold leading-tight">{t("From group chat chaos to a club that runs itself")}</h2>
         <ol className="mt-6 space-y-5">
           {[
-            ["Start a club, send one link", "Friends tap it and they're in. No passwords, nothing to install."],
-            ["Vote on the book, pick the date", "Polls settle the next read. Meetups get RSVPs and a calendar invite."],
-            ["Let your co-host do the busywork", "Reminders, discussion questions and recaps are drafted for you to check."],
+            [t("Start a club, send one link"), t("Friends tap it and they're in. No passwords, nothing to install.")],
+            [t("Vote on the book, pick the date"), t("Polls settle the next read. Meetups get RSVPs and a calendar invite.")],
+            [t("Let your co-host do the busywork"), t("Reminders, discussion questions and recaps are drafted for you to check.")],
           ].map(([title, body], i) => (
             <li key={title} className="flex gap-4">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/30 font-serif text-sm font-semibold text-accent">{i + 1}</span>
@@ -55,48 +60,49 @@ export function Landing() {
 
       <section className="px-5 pt-12">
         <div className="grid grid-cols-2 gap-3">
-          <Feature icon={<LockIcon />} title="Spoiler-safe talk">
-            Topics open as you read, so nobody ruins the ending.
+          <Feature icon={<LockIcon />} title={t("Spoiler-safe talk")}>
+            {t("Topics open as you read, so nobody ruins the ending.")}
           </Feature>
-          <Feature icon={<PollIcon />} title="Book polls">
-            Shortlist a few, everyone votes, done.
+          <Feature icon={<PollIcon />} title={t("Book polls")}>
+            {t("Shortlist a few, everyone votes, done.")}
           </Feature>
-          <Feature icon={<CalendarIcon />} title="Meetups">
-            In person or on video, with RSVPs.
+          <Feature icon={<CalendarIcon />} title={t("Meetups")}>
+            {t("In person or on video, with RSVPs.")}
           </Feature>
-          <Feature icon={<ShelfIcon />} title="Your Goodreads shelf">
-            Bring it along to find the next pick.
+          <Feature icon={<ShelfIcon />} title={t("Your Goodreads shelf")}>
+            {t("Bring it along to find the next pick.")}
           </Feature>
         </div>
       </section>
 
       <section className="mx-5 mt-12 rounded-3xl bg-ai-soft px-5 py-6">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ai">
-          <SparkleIcon size={12} /> Your co-host
+          <SparkleIcon size={12} /> {t("Your co-host")}
         </p>
-        <p className="mt-2 font-serif text-xl font-semibold leading-snug">A helper, not a robot in charge.</p>
+        <p className="mt-2 font-serif text-xl font-semibold leading-snug">{t("A helper, not a robot in charge.")}</p>
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          It writes the first draft of the dull parts. You read it, change what you like, and only then does your club see it. The conversation stays between people.
+          {t("It writes the first draft of the dull parts. You read it, change what you like, and only then does your club see it. The conversation stays between people.")}
         </p>
       </section>
 
       <section className="mx-5 mt-12 rounded-3xl bg-accent px-5 py-8 text-center text-white">
-        <p className="font-serif text-2xl font-semibold leading-tight">Your next meeting could be the easiest one yet.</p>
+        <p className="font-serif text-2xl font-semibold leading-tight">{t("Your next meeting could be the easiest one yet.")}</p>
         <ButtonLink href="/sign-in" variant="secondary" className="mt-6 w-full border-0">
-          Start your club
+          {t("Start your club")}
         </ButtonLink>
         <p className="mt-4 text-sm text-white/75">
-          Got an invite link? Just open it and you&apos;ll go straight to your club.
+          {t("Got an invite link? Just open it and you'll go straight to your club.")}
         </p>
       </section>
 
       <footer className="mt-10 px-5 text-center text-xs text-muted">
         <p>
-          {APP_NAME} · Made for readers ·{" "}
+          {APP_NAME} · {t("Made for readers")} ·{" "}
           <Link href="/sign-in" className="font-medium text-accent">
-            Sign in
+            {t("Sign in")}
           </Link>
         </p>
+        <LanguagePicker className="mt-4" />
       </footer>
     </main>
   );
@@ -104,6 +110,7 @@ export function Landing() {
 
 // A drawn glimpse of the app: fanned covers, a club card and a co-host draft.
 function HeroPreview() {
+  const { t } = useI18n();
   return (
     <div aria-hidden className="relative mx-5 mt-10 h-[340px] select-none">
       <div className="absolute inset-x-0 bottom-0 top-10 rounded-3xl bg-[#efe6d6]" />
@@ -114,9 +121,9 @@ function HeroPreview() {
       <div className="absolute inset-x-4 top-[132px] z-20 rounded-2xl border border-line bg-card p-3.5 shadow-[0_12px_30px_-12px_rgba(31,42,36,0.35)]">
         <div className="flex items-center justify-between">
           <p className="font-serif text-[17px] font-semibold">Sunday Pages</p>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">Thu, 7 pm</span>
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">{t("Thu, 7 pm")}</span>
         </div>
-        <p className="mt-0.5 text-xs text-muted">Reading Intermezzo · 6 of 8 coming</p>
+        <p className="mt-0.5 text-xs text-muted">{t("Reading Intermezzo · 6 of 8 coming")}</p>
         <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-paper">
           <div className="h-full w-[62%] rounded-full bg-accent" />
         </div>
@@ -124,12 +131,12 @@ function HeroPreview() {
 
       <div className="absolute inset-x-9 top-[226px] z-30 rounded-2xl border border-[#efd9b6] bg-ai-soft p-3 shadow-[0_12px_30px_-12px_rgba(154,91,19,0.45)]">
         <p className="flex items-center gap-1 text-[11px] font-medium text-ai">
-          <SparkleIcon size={11} /> Draft for you to approve
+          <SparkleIcon size={11} /> {t("Draft for you to approve")}
         </p>
-        <p className="mt-1 text-[13px] leading-snug text-ink/85">“See you Thursday! We&apos;re up to chapter 9, so no spoilers past it.”</p>
+        <p className="mt-1 text-[13px] leading-snug text-ink/85">“{t("See you Thursday! We're up to chapter 9, so no spoilers past it.")}”</p>
         <div className="mt-2 flex gap-1.5">
-          <span className="rounded-full bg-ai px-2.5 py-0.5 text-[11px] font-medium text-white">Approve</span>
-          <span className="rounded-full border border-[#e6cfa9] px-2.5 py-0.5 text-[11px] font-medium text-ai">Edit</span>
+          <span className="rounded-full bg-ai px-2.5 py-0.5 text-[11px] font-medium text-white">{t("Approve")}</span>
+          <span className="rounded-full border border-[#e6cfa9] px-2.5 py-0.5 text-[11px] font-medium text-ai">{t("Edit")}</span>
         </div>
       </div>
     </div>

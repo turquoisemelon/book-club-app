@@ -9,6 +9,7 @@ import { joinWithInvite, previewInvite, rememberInvite, type InvitePreview } fro
 import type { Book } from "@/lib/types";
 import { APP_NAME, Logo } from "./brand";
 import { BookCover, Button, ButtonLink, Card, Field, inputClass } from "./ui";
+import { useI18n } from "@/lib/i18n";
 
 // The join page once accounts are switched on: preview the club from the
 // invite code, sign in if needed, pick a name, join.
@@ -16,6 +17,7 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
   const { user, loading, profile, saveName } = useAuth();
   const { reload } = useStore();
   const router = useRouter();
+  const { t, rich } = useI18n();
   const [preview, setPreview] = useState<InvitePreview | null | undefined>(undefined);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,10 +56,10 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-paper text-2xl text-muted" aria-hidden>
             ?
           </div>
-          <p className="mt-4 font-serif text-2xl font-semibold">This invite link doesn&apos;t work</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">It may be old, or it got cut off when it was copied. Ask the host to send you the link again.</p>
+          <p className="mt-4 font-serif text-2xl font-semibold">{t("This invite link doesn't work")}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t("It may be old, or it got cut off when it was copied. Ask the host to send you the link again.")}</p>
           <ButtonLink href="/" variant="secondary" className="mt-6 w-full">
-            Go to {APP_NAME}
+            {t("Go to {app}", { app: APP_NAME })}
           </ButtonLink>
         </div>
       </main>
@@ -89,7 +91,11 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
     }
   }
 
-  const meta = [`${preview.memberCount} ${preview.memberCount === 1 ? "member" : "members"}`, preview.cadence, preview.neighbourhood].filter(Boolean);
+  const meta = [
+    t(preview.memberCount === 1 ? "{n} member" : "{n} members", { n: preview.memberCount }),
+    preview.cadence && t(preview.cadence),
+    preview.neighbourhood && t(preview.neighbourhood),
+  ].filter(Boolean);
 
   return (
     <main className="px-5 pb-10">
@@ -100,7 +106,7 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
       <section className="relative mt-6 overflow-hidden rounded-3xl border border-line bg-card px-5 pb-6 pt-8 text-center shadow-[0_20px_40px_-24px_rgba(31,42,36,0.35)]">
         <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-accent-soft to-transparent" />
         <p className="relative text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-          {preview.hostName ? `${preview.hostName} invited you` : "You're invited"}
+          {preview.hostName ? t("{name} invited you", { name: preview.hostName }) : t("You're invited")}
         </p>
         <div className="relative mt-5 flex justify-center">
           {book ? <BookCover book={book} width={104} /> : <InitialsTile name={preview.name} />}
@@ -108,8 +114,10 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
         <h1 className="relative mt-5 font-serif text-[30px] font-semibold leading-tight">{preview.name}</h1>
         {book && (
           <p className="mt-1 text-sm text-muted">
-            Reading <span className="font-medium text-ink">{book.title}</span>
-            {book.author ? ` by ${book.author}` : ""}
+            {rich(book.author ? "Reading {title} by {author}" : "Reading {title}", {
+              title: <span className="font-medium text-ink">{book.title}</span>,
+              author: book.author,
+            })}
           </p>
         )}
         {preview.description && <p className="mt-3 text-[15px] leading-relaxed text-ink/80">{preview.description}</p>}
@@ -124,13 +132,13 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
 
       {preview.isMember ? (
         <Card className="mt-6 text-center">
-          <p className="font-medium">You&apos;re already in this club.</p>
+          <p className="font-medium">{t("You're already in this club.")}</p>
           <ButtonLink href={`/clubs/${clubId}`} className="mt-4">
-            Go to the club
+            {t("Go to the club")}
           </ButtonLink>
         </Card>
       ) : full ? (
-        <Card className="mt-6 text-center text-sm text-muted">This club is full right now. Ask the host if a spot opens up.</Card>
+        <Card className="mt-6 text-center text-sm text-muted">{t("This club is full right now. Ask the host if a spot opens up.")}</Card>
       ) : !user ? (
         <div className="mt-6 space-y-3 text-center">
           <Button
@@ -140,18 +148,18 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
               router.push("/sign-in");
             }}
           >
-            Accept invite
+            {t("Accept invite")}
           </Button>
-          <p className="px-4 text-xs leading-relaxed text-muted">No password or app needed. We&apos;ll email you a link. Open it on this device and you&apos;ll come straight back here.</p>
+          <p className="px-4 text-xs leading-relaxed text-muted">{t("No password or app needed. We'll email you a link. Open it on this device and you'll come straight back here.")}</p>
         </div>
       ) : (
         <form onSubmit={join} className="mt-6 space-y-3">
-          <Field label="Your name" hint="This is what the club will see.">
-            <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your first name" autoComplete="given-name" className={inputClass} />
+          <Field label={t("Your name")} hint={t("This is what the club will see.")}>
+            <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Your first name")} autoComplete="given-name" className={inputClass} />
           </Field>
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button type="submit" className="w-full" disabled={busy || !name.trim()}>
-            {busy ? "Joining…" : "Join the club"}
+            {t(busy ? "Joining…" : "Join the club")}
           </Button>
         </form>
       )}

@@ -1,0 +1,38 @@
+"use client";
+
+import { use } from "react";
+import Link from "next/link";
+import { ClubNav } from "@/components/club-nav";
+import { useClub, useStore } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
+
+export default function ClubLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { club } = useClub(id);
+  const { synced } = useStore();
+  const { t } = useI18n();
+
+  if (!club) {
+    return (
+      <div className="p-8 text-center">
+        <p className="mb-4 text-muted">
+          {t(
+            synced
+              ? "This club doesn't exist, or it's private and you're not a member."
+              : "This club doesn't exist on this phone. Clubs in the prototype live only in the browser you made them in.",
+          )}
+        </p>
+        <Link href="/" className="font-medium text-accent">
+          {t("Back home")}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-24">
+      {children}
+      <ClubNav clubId={id} />
+    </div>
+  );
+}

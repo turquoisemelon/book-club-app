@@ -1,3 +1,4 @@
+import { msg } from "./i18n/translate";
 import type { Book } from "./types";
 
 export function coverUrl(book: Book, size: "S" | "M" | "L" = "M") {
@@ -188,7 +189,7 @@ export function parseGoodreads(text: string): ImportRow[] {
   const iId = col("Book Id");
   const iAdded = col("Date Added");
   const iRead = col("Date Read");
-  if (iTitle < 0 || iAuthor < 0) throw new Error("This doesn't look like a Goodreads export: no Title or Author column.");
+  if (iTitle < 0 || iAuthor < 0) throw new Error(msg("This doesn't look like a Goodreads export: no Title or Author column."));
 
   const clean = (v: string | undefined) => (v ?? "").replace(/^="?|"$/g, "").trim();
   return rows.map((r, n) => {

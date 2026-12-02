@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import type { Book, ShelfEntry } from "@/lib/types";
 import type { ShelfName } from "@/lib/shelves";
+import { useI18n } from "@/lib/i18n";
 import { ShelfBook } from "./shelf";
 
 const MAX = 12;
@@ -21,6 +22,7 @@ export function ShelfRow({
   books: { book?: Book; entry: ShelfEntry }[];
   collapsible?: boolean;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(!collapsible);
   const panelId = useId();
   const big = !collapsible;
@@ -36,7 +38,7 @@ export function ShelfRow({
           className="flex w-[76px] shrink-0 items-center justify-center rounded-md border border-dashed border-line text-center text-xs font-medium text-accent"
           style={{ height: 114 }}
         >
-          {books.length - MAX} more
+          {t("{n} more", { n: books.length - MAX })}
         </Link>
       )}
     </div>
@@ -83,7 +85,7 @@ export function ShelfRow({
         </button>
         {open && (
           <Link href={`/books?shelf=${id}`} className="text-sm font-medium text-accent">
-            See all
+            {t("See all")}
           </Link>
         )}
       </div>
