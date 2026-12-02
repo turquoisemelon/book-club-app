@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import { answerJoinRequest, pendingRequests } from "@/lib/join-requests";
-import { timeAgo } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { Club } from "@/lib/types";
 import { Avatar, Button, Card, SectionTitle } from "./ui";
 
 // On the club page, for hosts: people who asked to join from the directory.
 export function JoinRequests({ club }: { club: Club }) {
   const { db, act } = useStore();
+  const { t, timeAgo } = useI18n();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const requests = pendingRequests(club);
@@ -29,7 +30,7 @@ export function JoinRequests({ club }: { club: Club }) {
 
   return (
     <section id="join-requests">
-      <SectionTitle>Asking to join · {requests.length}</SectionTitle>
+      <SectionTitle>{t("Asking to join · {n}", { n: requests.length })}</SectionTitle>
       <div className="space-y-3">
         {requests.map((r) => {
           const u = db.users.find((x) => x.id === r.userId);
@@ -38,30 +39,30 @@ export function JoinRequests({ club }: { club: Club }) {
               <div className="flex items-center gap-3">
                 <Avatar user={u} size={40} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{u?.name ?? "A reader"}</p>
-                  <p className="text-xs text-muted">Asked {timeAgo(r.at)} from the directory</p>
+                  <p className="truncate font-medium">{u?.name ?? t("A reader")}</p>
+                  <p className="text-xs text-muted">{t("Asked {when} from the directory", { when: timeAgo(r.at) })}</p>
                 </div>
               </div>
               {r.note && <p className="mt-3 whitespace-pre-line border-l-2 border-line pl-3 text-[15px] leading-relaxed">{r.note}</p>}
               <div className="mt-3 flex gap-2">
                 <Button size="sm" disabled={!!busy || full} onClick={() => answer(r.userId, true)}>
-                  {busy === r.userId ? "…" : "Approve"}
+                  {busy === r.userId ? "…" : t("Approve")}
                 </Button>
                 <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => answer(r.userId, false)}>
-                  Decline
+                  {t("Decline")}
                 </Button>
               </div>
             </Card>
           );
         })}
       </div>
-      {full && <p className="mt-2 px-1 text-sm text-muted">Your club is full ({club.sizeCap} people), so you can&apos;t approve anyone right now.</p>}
+      {full && <p className="mt-2 px-1 text-sm text-muted">{t("Your club is full ({n} people), so you can't approve anyone right now.", { n: club.sizeCap })}</p>}
       {error && (
         <p role="alert" className="mt-2 px-1 text-sm text-danger">
           {error}
         </p>
       )}
-      <p className="mt-2 px-1 text-xs text-muted">Approving adds them to the club and emails them. Declining sends no email, and they can&apos;t ask again.</p>
+      <p className="mt-2 px-1 text-xs text-muted">{t("Approving adds them to the club and emails them. Declining sends no email, and they can't ask again.")}</p>
     </section>
   );
 }

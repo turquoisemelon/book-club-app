@@ -1,6 +1,7 @@
 // Invite links: /join/<club>?invite=<secret>. The code lives in the
 // club_invites table, visible to club members; the database checks it when
 // someone opens the link or joins (see supabase/migrations/0003_invites.sql).
+import { msg } from "./i18n/translate";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Book } from "./types";
 
@@ -32,7 +33,7 @@ export async function resetInviteCode(supabase: SupabaseClient, clubId: string):
   const code = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
   const { data, error } = await supabase.from("club_invites").update({ code, updated_at: new Date().toISOString() }).eq("club_id", clubId).select("code");
   if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error("Only the host can make a new link.");
+  if (!data?.length) throw new Error(msg("Only the host can make a new link."));
   return code;
 }
 

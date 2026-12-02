@@ -4,6 +4,7 @@ import { useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import type { Club } from "@/lib/types";
 import { Button, inputClass } from "./ui";
+import { useI18n } from "@/lib/i18n";
 
 const MAX_NAME = 60;
 const MAX_DESCRIPTION = 500;
@@ -13,6 +14,7 @@ const MAX_DESCRIPTION = 500;
 // these changes from anyone but the host.
 export function ClubDetails({ club, isHost }: { club: Club; isHost: boolean }) {
   const { mutate } = useStore();
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(club.name);
   const [description, setDescription] = useState(club.description);
@@ -29,18 +31,18 @@ export function ClubDetails({ club, isHost }: { club: Club; isHost: boolean }) {
     return (
       <div className="mt-3 space-y-3">
         <label className="block">
-          <span className="mb-1.5 block px-1 text-sm font-medium">Club name</span>
+          <span className="mb-1.5 block px-1 text-sm font-medium">{t("Club name")}</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, MAX_NAME))}
             autoFocus
-            placeholder="Sunday Pages"
+            placeholder={t("Sunday Pages")}
             className={inputClass}
           />
         </label>
         <label className="block">
           <span className="mb-1.5 flex justify-between px-1 text-sm font-medium">
-            Description
+            {t("Description")}
             <span className="text-xs font-normal text-muted">
               {description.length}/{MAX_DESCRIPTION}
             </span>
@@ -49,16 +51,16 @@ export function ClubDetails({ club, isHost }: { club: Club; isHost: boolean }) {
             value={description}
             onChange={(e) => setDescription(e.target.value.slice(0, MAX_DESCRIPTION))}
             rows={3}
-            placeholder="What your club reads and how it runs."
+            placeholder={t("What your club reads and how it runs.")}
             className={inputClass}
           />
         </label>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={save} disabled={!newName || !newDescription}>
-            Save
+            {t("Save")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </div>
       </div>
@@ -67,7 +69,7 @@ export function ClubDetails({ club, isHost }: { club: Club; isHost: boolean }) {
 
   return (
     <p className="mt-3 px-1 text-sm text-muted">
-      {club.description} · {club.cadence}
+      {club.description} · {t(club.cadence)}
       {isHost && (
         <>
           {" "}
@@ -79,7 +81,7 @@ export function ClubDetails({ club, isHost }: { club: Club; isHost: boolean }) {
             }}
             className="font-medium text-accent"
           >
-            Edit
+            {t("Edit")}
           </button>
         </>
       )}

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { searchCovers, shrinkImage, type CoverOption } from "@/lib/books";
 import type { Book } from "@/lib/types";
 import { BookCover, Button, cx, inputClass } from "./ui";
+import { useI18n } from "@/lib/i18n";
 
 // Lets a host give a book a cover: pick one found online by title and author,
 // upload a photo, or paste an image link.
 export function CoverPicker({ title, author, value, onChange }: { title: string; author: string; value?: string; onChange: (cover?: string) => void }) {
+  const { t } = useI18n();
   const [options, setOptions] = useState<CoverOption[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [pasting, setPasting] = useState(false);
@@ -34,23 +36,23 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
     };
   }, [title, author, ready]);
 
-  const preview: Book = { id: "preview", title: title.trim() || "Your book", author: author.trim(), cover: value, sections: 1, sectionLabel: "Chapter" };
+  const preview: Book = { id: "preview", title: title.trim() || t("Your book"), author: author.trim(), cover: value, sections: 1, sectionLabel: "Chapter" };
 
   return (
     <div>
-      <span className="mb-1 block text-sm font-medium">Cover</span>
+      <span className="mb-1 block text-sm font-medium">{t("Cover")}</span>
       <div className="flex items-start gap-3">
         <BookCover book={preview} width={64} />
         <div className="flex flex-1 flex-wrap gap-2">
           <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
-            Upload photo
+            {t("Upload photo")}
           </Button>
           <Button type="button" size="sm" variant="secondary" onClick={() => setPasting((p) => !p)}>
-            Paste link
+            {t("Paste link")}
           </Button>
           {value && (
             <Button type="button" size="sm" variant="ghost" onClick={() => onChange(undefined)}>
-              Remove
+              {t("Remove")}
             </Button>
           )}
           <input
@@ -66,7 +68,7 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
               try {
                 onChange(await shrinkImage(file));
               } catch {
-                setUploadError("Couldn't read that image. Try a JPEG or PNG.");
+                setUploadError(t("Couldn't read that image. Try a JPEG or PNG."));
               }
             }}
           />
@@ -87,21 +89,23 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
               setPasting(false);
             }}
           >
-            Use
+            {t("Use")}
           </Button>
         </div>
       )}
 
       <p className="mt-3 text-xs text-muted">
-        {!ready
-          ? "Type the title and we'll look for covers online."
-          : state === "loading"
-            ? "Looking for covers…"
-            : state === "error"
-              ? "Couldn't reach the book databases. You can still upload a photo."
-              : options.length
-                ? "Found online. Tap one to use it."
-                : "No covers found online. Try adding the author, or upload a photo."}
+        {t(
+          !ready
+            ? "Type the title and we'll look for covers online."
+            : state === "loading"
+              ? "Looking for covers…"
+              : state === "error"
+                ? "Couldn't reach the book databases. You can still upload a photo."
+                : options.length
+                  ? "Found online. Tap one to use it."
+                  : "No covers found online. Try adding the author, or upload a photo.",
+        )}
       </p>
       {ready && options.length > 0 && (
         <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -110,11 +114,11 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
               key={o.url}
               type="button"
               onClick={() => onChange(o.url)}
-              title={`${o.title}${o.author ? ` by ${o.author}` : ""} (${o.source})`}
+              title={`${o.author ? t("{title} by {author}", { title: o.title, author: o.author }) : o.title} (${o.source})`}
               className={cx("shrink-0 rounded-lg p-0.5", value === o.url ? "ring-2 ring-accent" : "ring-1 ring-transparent")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={o.url} alt={`Cover of ${o.title}`} loading="lazy" className="h-[72px] w-12 rounded-md bg-line object-cover" />
+              <img src={o.url} alt={t("Cover of {title}", { title: o.title })} loading="lazy" className="h-[72px] w-12 rounded-md bg-line object-cover" />
             </button>
           ))}
         </div>
@@ -125,6 +129,7 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
 
 // A bottom sheet for changing the cover of a book that's already saved.
 export function CoverSheet({ book, onSave, onClose }: { book: Book; onSave: (cover?: string) => void; onClose: () => void }) {
+  const { t } = useI18n();
   const [cover, setCover] = useState(book.cover);
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30" onClick={onClose}>
@@ -135,10 +140,10 @@ export function CoverSheet({ book, onSave, onClose }: { book: Book; onSave: (cov
         <CoverPicker title={book.title} author={book.author} value={cover} onChange={setCover} />
         <div className="mt-5 flex gap-2">
           <Button variant="secondary" className="flex-1" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button className="flex-1" onClick={() => onSave(cover)}>
-            Save cover
+            {t("Save cover")}
           </Button>
         </div>
       </div>

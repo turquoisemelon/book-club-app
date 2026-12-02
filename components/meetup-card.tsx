@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { actions, canCancelMeetup, useStore } from "@/lib/store";
-import { daysUntil, formatDay, formatTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { intlLocale, msg } from "@/lib/i18n/translate";
 import { spanLabel } from "@/lib/progress";
 import type { Book, Club, Meetup, Rsvp } from "@/lib/types";
 import { MeetupForm } from "./meetup-form";
 import { AvatarStack, Button, Card, Pill, cx } from "./ui";
 
 const choices: { value: Rsvp; label: string }[] = [
-  { value: "yes", label: "Going" },
-  { value: "maybe", label: "Maybe" },
-  { value: "no", label: "Can't" },
+  { value: "yes", label: msg("Going") },
+  { value: "maybe", label: msg("Maybe") },
+  { value: "no", label: msg("Can't") },
 ];
 
 function icsFor(club: Club, meetup: Meetup, book?: Book) {
@@ -37,6 +38,7 @@ function icsFor(club: Club, meetup: Meetup, book?: Book) {
 
 export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup: Meetup; book?: Book; compact?: boolean }) {
   const { db, mutate } = useStore();
+  const { t, locale, formatDay, formatTime, daysUntil } = useI18n();
   const mine = meetup.rsvps[db.meId];
   const going = Object.entries(meetup.rsvps)
     .filter(([, r]) => r === "yes")
@@ -56,7 +58,7 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
   if (editing) {
     return (
       <Card className="space-y-3">
-        <h2 className="font-serif text-lg font-semibold">Edit meetup</h2>
+        <h2 className="font-serif text-lg font-semibold">{t("Edit meetup")}</h2>
         <MeetupForm
           meetup={meetup}
           book={book}
@@ -66,7 +68,7 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
             setEditing(false);
           }}
         />
-        <p className="text-xs text-muted">Everyone&apos;s RSVPs stay as they are. If you change the date or time, the club sees it flagged.</p>
+        <p className="text-xs text-muted">{t("Everyone's RSVPs stay as they are. If you change the date or time, the club sees it flagged.")}</p>
       </Card>
     );
   }
@@ -75,37 +77,37 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
     <Card>
       <div className="flex gap-3">
         <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-soft text-accent">
-          <span className="text-[11px] font-semibold uppercase">{d.toLocaleDateString(undefined, { month: "short" })}</span>
+          <span className="text-[11px] font-semibold uppercase">{d.toLocaleDateString(intlLocale(locale), { month: "short" })}</span>
           <span className="font-serif text-xl font-semibold leading-none">{d.getDate()}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <p className="font-semibold">{formatDay(meetup.date)}</p>
             {!past && <Pill tone="accent">{daysUntil(meetup.date)}</Pill>}
-            {moved && <Pill tone="warn">Time changed</Pill>}
+            {moved && <Pill tone="warn">{t("Time changed")}</Pill>}
           </div>
           <p className="text-sm text-muted">
             {formatTime(meetup.date)} · {meetup.place}
           </p>
           {moved && (
             <p className="text-xs text-muted">
-              Was <span className="line-through">{formatDay(meetup.movedFrom!)}, {formatTime(meetup.movedFrom!)}</span>
+              {t("Was")} <span className="line-through">{formatDay(meetup.movedFrom!)}, {formatTime(meetup.movedFrom!)}</span>
             </p>
           )}
           {book && (
             <p className="mt-1 text-sm">
-              Read {spanLabel(meetup.upTo)}
+              {t("Read {span}", { span: spanLabel(meetup.upTo, locale) })}
             </p>
           )}
-          {scheduler && <p className="mt-1 text-xs text-muted">Scheduled by {meetup.createdBy === db.meId ? "you" : scheduler.name}</p>}
+          {scheduler && <p className="mt-1 text-xs text-muted">{meetup.createdBy === db.meId ? t("Scheduled by you") : t("Scheduled by {name}", { name: scheduler.name })}</p>}
         </div>
         {canManage && !confirming && (
           <div className="flex shrink-0 gap-3 self-start text-sm font-medium">
             <button onClick={() => setEditing(true)} className="text-accent">
-              Edit
+              {t("Edit")}
             </button>
             <button onClick={() => setConfirming(true)} className="text-muted">
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         )}
@@ -113,13 +115,13 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
 
       {confirming && (
         <div className="mt-4 space-y-3 rounded-xl border border-line bg-paper p-3">
-          <p className="text-sm">Cancel this meetup? It disappears for everyone in the club.</p>
+          <p className="text-sm">{t("Cancel this meetup? It disappears for everyone in the club.")}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
-              Keep it
+              {t("Keep it")}
             </Button>
             <Button size="sm" variant="danger" className="flex-1" onClick={() => mutate((draft) => actions.cancelMeetup(draft, club.id, meetup.id))}>
-              Cancel meetup
+              {t("Cancel meetup")}
             </Button>
           </div>
         </div>
@@ -136,7 +138,7 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
                 mine === c.value ? "border-accent bg-accent text-white" : "border-line bg-paper text-ink",
               )}
             >
-              {c.label}
+              {t(c.label)}
             </button>
           ))}
         </div>
@@ -146,16 +148,16 @@ export function MeetupCard({ club, meetup, book, compact }: { club: Club; meetup
         <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm">
           <div className="flex items-center gap-2">
             <AvatarStack users={going} max={5} />
-            <span className="text-muted">{going.length} going</span>
+            <span className="text-muted">{t("{n} going", { n: going.length })}</span>
           </div>
           <div className="flex gap-3">
             {meetup.videoLink && (
               <a href={meetup.videoLink} target="_blank" rel="noreferrer" className="font-medium text-accent">
-                Video link
+                {t("Video link")}
               </a>
             )}
             <a href={icsFor(club, meetup, book)} download={`${club.name}.ics`} className="font-medium text-accent">
-              Add to calendar
+              {t("Add to calendar")}
             </a>
           </div>
         </div>
