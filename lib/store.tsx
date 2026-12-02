@@ -474,6 +474,20 @@ export const actions = {
     for (const m of club.members) m.progress = 0;
   },
 
+  // Closes the current read. With a meeting time it goes into past reads;
+  // without one (the club dropped it) it just stops being the current book.
+  // Members' progress resets so the next book starts at 0%.
+  finishCurrentRead(db: DB, clubId: string, metAt?: string) {
+    const club = clubIn(db, clubId);
+    const bookId = club.currentBookId;
+    if (!bookId || !club.members.some((m) => m.userId === db.meId && m.role === "host")) return;
+    if (metAt) {
+      club.pastReads = [...(club.pastReads ?? []), { id: uid("pr"), bookId, metAt }].sort((a, b) => b.metAt.localeCompare(a.metAt));
+    }
+    club.currentBookId = undefined;
+    for (const m of club.members) m.progress = 0;
+  },
+
   setBookCover(db: DB, bookId: string, cover?: string) {
     const book = db.books.find((b) => b.id === bookId);
     if (book) book.cover = cover;
