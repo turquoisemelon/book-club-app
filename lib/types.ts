@@ -23,6 +23,14 @@ export type Book = {
   blurb?: string;
 };
 
+// A cover found online that the host can pick.
+export type CoverOption = {
+  url: string;
+  title: string;
+  author?: string;
+  source: "Open Library" | "Google Books";
+};
+
 export type Membership = {
   userId: string;
   role: Role;

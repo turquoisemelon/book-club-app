@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { searchOpenLibrary } from "@/lib/books";
+import { searchOpenLibrary } from "@/lib/api/open-library";
 import type { Book } from "@/lib/types";
 import { BookCover, Button, Sheet, inputClass } from "./ui";
 

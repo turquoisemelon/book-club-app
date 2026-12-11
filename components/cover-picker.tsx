@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { searchCovers, shrinkImage, type CoverOption } from "@/lib/books";
-import type { Book } from "@/lib/types";
+import { searchCovers } from "@/lib/api/covers";
+import { shrinkImage } from "@/lib/books";
+import type { Book, CoverOption } from "@/lib/types";
 import { BookCover, Button, Sheet, cx, inputClass } from "./ui";
 
 // Lets a host give a book a cover: pick one found online by title and author,

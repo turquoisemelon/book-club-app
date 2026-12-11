@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import { daysUntil } from "@/lib/format";
 import { Logo } from "@/components/brand";
+import { HomeBookSearch } from "@/components/home-book-search";
 import { Landing } from "@/components/landing";
 import { ShelfRow } from "@/components/shelf-row";
 import { SHELVES, shelfBooks } from "@/lib/shelves";
@@ -57,6 +58,8 @@ export default function Home() {
           </ButtonLink>
         </div>
       </section>
+
+      <HomeBookSearch />
 
       <SectionTitle>Your clubs</SectionTitle>
       <div className="grid gap-3 md:grid-cols-2 md:gap-4">
