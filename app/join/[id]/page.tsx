@@ -31,7 +31,7 @@ function PrototypeJoin({ id }: { id: string }) {
   const next = club.meetups.find((m) => new Date(m.date) > new Date());
 
   return (
-    <main className="px-5 pb-10 pt-10">
+    <main className="px-5 pb-10 pt-10 md:mx-auto md:max-w-lg">
       <p className="text-center text-sm text-muted">{host?.name} invited you to</p>
       <h1 className="mt-1 text-center font-serif text-3xl font-semibold">{club.name}</h1>
       <p className="mt-2 text-center text-[15px] text-muted">{club.description}</p>

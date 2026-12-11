@@ -26,7 +26,7 @@ export function ShelfRow({
   const big = !collapsible;
 
   const row = (
-    <div id={panelId} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+    <div id={panelId} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:flex-wrap md:gap-x-4 md:gap-y-5">
       {books.slice(0, MAX).map(({ book, entry }) => (
         <ShelfBook key={entry.bookId} book={book!} entry={entry} width={big ? 96 : 76} />
       ))}

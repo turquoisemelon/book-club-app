@@ -5,7 +5,7 @@ import Link from "next/link";
 import { actions, useStore } from "@/lib/store";
 import { daysUntil } from "@/lib/format";
 import { notSetUp, sendJoinRequest } from "@/lib/join-requests";
-import { Button, ClubImage, Card, Pill, TopBar, cx, inputClass } from "@/components/ui";
+import { Button, ClubImage, Card, Pill, Page, TopBar, cx, inputClass } from "@/components/ui";
 
 export default function Directory() {
   const { db, mutate, act } = useStore();
@@ -38,7 +38,7 @@ export default function Directory() {
   const shown = open.filter((c) => area === "All" || c.neighbourhood === area);
 
   return (
-    <>
+    <Page size="wide">
       <TopBar title="Clubs near you" back="/" />
       <main className="px-4 pb-10">
         <p className="mt-3 px-1 text-sm text-muted">Clubs in your city that are open to new members. Ask to join and the host gets back to you.</p>
@@ -50,7 +50,7 @@ export default function Directory() {
           ))}
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-3 md:grid-cols-2 md:items-start md:gap-4">
           {shown.map((club) => {
             const book = db.books.find((b) => b.id === club.currentBookId);
             const next = club.meetups.find((m) => new Date(m.date) > new Date());
@@ -134,6 +134,6 @@ export default function Directory() {
           })}
         </div>
       </main>
-    </>
+    </Page>
   );
 }

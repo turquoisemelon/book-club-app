@@ -24,8 +24,8 @@ export default function Home() {
   if (auth.enabled && !auth.loading && !auth.user) return <Landing />;
 
   return (
-    <main className="px-4 pb-10">
-      <header className="flex items-center justify-between pb-2 pt-6">
+    <main className="px-4 pb-10 md:mx-auto md:max-w-6xl md:px-8 md:pb-16">
+      <header className="flex items-center justify-between pb-2 pt-6 md:hidden">
         <Logo />
         {!auth.enabled ? (
           <span className="text-sm text-muted">Hi, {me?.name}</span>
@@ -41,23 +41,25 @@ export default function Home() {
         )}
       </header>
 
-      <section className="mt-4 rounded-3xl bg-accent px-5 py-6 text-white">
-        <h1 className="font-serif text-[26px] font-semibold leading-tight">Your club, minus the admin.</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-white/85">
-          Polls, schedules and reminders in one place. Your AI co-host drafts the busywork, and nothing goes out until you approve it.
-        </p>
-        <div className="mt-5 flex gap-2">
+      <section className="mt-4 rounded-3xl bg-accent px-5 py-6 text-white md:mt-8 md:flex md:items-center md:justify-between md:gap-10 md:px-10 md:py-9">
+        <div className="md:max-w-xl">
+          <h1 className="font-serif text-[26px] font-semibold leading-tight md:text-4xl">Your club, minus the admin.</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-white/85">
+            Polls, schedules and reminders in one place. Your AI co-host drafts the busywork, and nothing goes out until you approve it.
+          </p>
+        </div>
+        <div className="mt-5 flex gap-2 md:mt-0 md:shrink-0 md:flex-col lg:flex-row">
           <ButtonLink href="/clubs/new" variant="secondary" size="sm" className="border-0">
             Start a club
           </ButtonLink>
-          <ButtonLink href="/directory" variant="ghost" size="sm" className="text-white active:bg-white/10">
+          <ButtonLink href="/directory" variant="ghost" size="sm" className="text-white hover:bg-white/10 active:bg-white/10">
             Find a club near you
           </ButtonLink>
         </div>
       </section>
 
       <SectionTitle>Your clubs</SectionTitle>
-      <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         {myClubs.map((club) => {
           const book = db.books.find((b) => b.id === club.currentBookId);
           const next = club.meetups.find((m) => new Date(m.date) > new Date());
@@ -65,8 +67,8 @@ export default function Home() {
           const isHost = club.members.some((m) => m.userId === db.meId && m.role === "host");
           const asking = isHost ? pendingRequests(club).length : 0;
           return (
-            <Link key={club.id} href={`/clubs/${club.id}`} className="block active:scale-[0.99]">
-              <Card className="flex gap-4">
+            <Link key={club.id} href={`/clubs/${club.id}`} className="block min-w-0 active:scale-[0.99]">
+              <Card className="flex h-full gap-4 transition hover:border-accent/40">
                 <ClubImage club={club} books={db.books} width={60} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -96,8 +98,8 @@ export default function Home() {
           );
         })}
         {waiting.map((club) => (
-          <Link key={club.id} href="/directory" className="block">
-            <Card className="flex items-center gap-3">
+          <Link key={club.id} href="/directory" className="block min-w-0">
+            <Card className="flex h-full items-center gap-3 transition hover:border-accent/40">
               <ClubImage club={club} books={db.books} width={40} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{club.name}</p>
@@ -107,7 +109,7 @@ export default function Home() {
           </Link>
         ))}
         {myClubs.length === 0 && waiting.length === 0 && (
-          <Card className="text-center text-sm text-muted">
+          <Card className="text-center text-sm text-muted md:col-span-2">
             You&apos;re not in a club yet. Start one, or find one near you.
           </Card>
         )}
@@ -131,7 +133,7 @@ export default function Home() {
       })}
       <div className="mt-2" />
       <Link href="/import" className="block">
-        <Card className="flex items-center gap-3">
+        <Card className="flex items-center gap-3 transition hover:border-accent/40">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
