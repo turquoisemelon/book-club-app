@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { shrinkSquare } from "@/lib/books";
 import { colorFor } from "@/lib/remote";
 import { useStore } from "@/lib/store";
-import { Avatar, Button, ButtonLink, Card, Field, TopBar, inputClass } from "@/components/ui";
+import { Avatar, Button, ButtonLink, Card, Field, Page, TopBar, inputClass } from "@/components/ui";
 
 function PictureForm() {
   const { user, profile, saveAvatar } = useAuth();
@@ -157,17 +157,17 @@ export default function Account() {
 
   if (saved?.kind === "welcome") {
     return (
-      <>
+      <Page size="narrow">
         <TopBar title="Your account" back="/" />
         <main className="px-5 pb-10 pt-6">
           <WelcomeDone name={saved.name} />
         </main>
-      </>
+      </Page>
     );
   }
 
   return (
-    <>
+    <Page size="narrow">
       <TopBar title="Your account" back="/" />
       <main className="space-y-4 px-5 pb-10 pt-6">
         {!enabled ? (
@@ -215,6 +215,6 @@ export default function Account() {
           </>
         )}
       </main>
-    </>
+    </Page>
   );
 }

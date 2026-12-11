@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import { searchOpenLibrary } from "@/lib/api/open-library";
+import { shelfLabel } from "@/lib/shelves";
+import { actions, useStore } from "@/lib/store";
+import type { Book } from "@/lib/types";
+import { BookCover, Button, Card, Pill, inputClass } from "./ui";
+
+const MIN_LENGTH = 3;
+
+type Outcome = { query: string; books: Book[]; failed?: boolean };
+
+// Book search on the home screen: looks books up in Open Library
+// (https://openlibrary.org/dev/docs/api/search) and adds them to your shelf.
+export function HomeBookSearch() {
+  const { db, mutate } = useStore();
+  const [text, setText] = useState("");
+  const [outcome, setOutcome] = useState<Outcome>();
+  const inputId = useId();
+  const query = text.trim();
+  const searchable = query.length >= MIN_LENGTH;
+  // Results for an earlier query don't count once the text has changed.
+  const current = searchable && outcome?.query === query ? outcome : undefined;
+
+  useEffect(() => {
+    if (query.length < MIN_LENGTH) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const books = await searchOpenLibrary(query, controller.signal);
+        if (!controller.signal.aborted) setOutcome({ query, books });
+      } catch {
+        if (!controller.signal.aborted) setOutcome({ query, books: [], failed: true });
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  // The same book may be on your shelf under another id (e.g. from Goodreads).
+  function shelfOf(book: Book) {
+    const same = (b: Book) =>
+      b.id === book.id || (!!book.isbn && b.isbn === book.isbn) || (b.title.toLowerCase() === book.title.toLowerCase() && b.author.toLowerCase() === book.author.toLowerCase());
+    const ids = new Set(db.books.filter(same).map((b) => b.id));
+    return db.shelves[db.meId]?.find((e) => ids.has(e.bookId))?.shelf;
+  }
+
+  return (
+    <section className="mt-6">
+      <label htmlFor={inputId} className="mb-2 block px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
+        Find a book
+      </label>
+      <input
+        id={inputId}
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Search by title, author or ISBN"
+        autoComplete="off"
+        className={inputClass}
+      />
+      <div role="status">
+        {searchable && !current && <p className="px-1 pt-3 text-sm text-muted">Searching…</p>}
+        {current?.failed && <p className="px-1 pt-3 text-sm text-danger">Couldn&apos;t reach Open Library. Check your connection and try again.</p>}
+        {current && !current.failed && current.books.length === 0 && <p className="px-1 pt-3 text-sm text-muted">No books found for “{query}”.</p>}
+      </div>
+      {current && current.books.length > 0 && (
+        <Card className="mt-3">
+          <ul aria-label="Search results" className="grid gap-4 md:grid-cols-2 md:gap-x-8">
+            {current.books.map((book) => {
+              const shelf = shelfOf(book);
+              return (
+                <li key={book.id} className="flex min-w-0 items-center gap-3">
+                  <BookCover book={book} width={44} />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 font-medium leading-snug">{book.title}</p>
+                    <p className="truncate text-sm text-muted">
+                      {book.author}
+                      {book.pages ? ` · ${book.pages} pages` : ""}
+                    </p>
+                  </div>
+                  {shelf ? (
+                    <Pill tone="accent">{shelfLabel(shelf)}</Pill>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Add ${book.title} to Want to read`}
+                      onClick={() => mutate((d) => actions.importShelf(d, [{ book, shelf: "to-read" }]))}
+                    >
+                      Add
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-4 text-xs text-muted">Results from Open Library</p>
+        </Card>
+      )}
+    </section>
+  );
+}

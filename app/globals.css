@@ -19,10 +19,24 @@ html {
   background: #efe8dc;
 }
 
+/* Wide screens fill the window, so there is no backdrop to show around the page. */
+@media (min-width: 48rem) {
+  html {
+    background: var(--color-paper);
+  }
+}
+
 body {
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
 }
 
 .whitespace-pre-line {

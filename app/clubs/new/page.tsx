@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actions, useStore } from "@/lib/store";
 import { uid } from "@/lib/format";
-import { Button, Card, Field, Toggle, TopBar, inputClass } from "@/components/ui";
+import { Button, Card, Field, Toggle, Page, TopBar, inputClass } from "@/components/ui";
 
 const cadences = ["Every 3 weeks", "Monthly", "Every 6 weeks", "Whenever we can"];
 
@@ -18,7 +18,7 @@ export default function NewClub() {
   const [openToMembers, setOpen] = useState(false);
 
   return (
-    <>
+    <Page size="narrow">
       <TopBar title="Start a club" back="/" />
       <main className="space-y-4 px-4 pb-10 pt-4">
         <Field label="Club name">
@@ -63,6 +63,6 @@ export default function NewClub() {
           Create club
         </Button>
       </main>
-    </>
+    </Page>
   );
 }

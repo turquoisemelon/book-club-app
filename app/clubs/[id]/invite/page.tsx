@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useClub, useStore } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase/client";
 import { getInviteCode, inviteLink, resetInviteCode } from "@/lib/invites";
-import { Button, Card, ClubImage, TopBar } from "@/components/ui";
+import { Button, Card, ClubImage, Page, TopBar } from "@/components/ui";
 
 export default function Invite({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -34,10 +34,10 @@ export default function Invite({ params }: { params: Promise<{ id: string }> }) 
   if (!club) return null;
   if (synced && !code) {
     return (
-      <>
+      <Page size="club">
         <TopBar title="Invite people" back={`/clubs/${id}`} />
         <p className="px-5 pt-6 text-sm text-muted">{linkError || "Getting your invite link…"}</p>
-      </>
+      </Page>
     );
   }
 
@@ -45,7 +45,7 @@ export default function Invite({ params }: { params: Promise<{ id: string }> }) 
   const message = `Join ${club.name} on Chapter Club${book ? `, we're reading ${book.title}` : ""}: ${link}`;
 
   return (
-    <>
+    <Page size="club">
       <TopBar title="Invite people" back={`/clubs/${id}`} />
       <main className="px-4 pt-4">
         <p className="px-1 text-[15px] leading-relaxed">
@@ -126,6 +126,6 @@ export default function Invite({ params }: { params: Promise<{ id: string }> }) 
           </Card>
         </Link>
       </main>
-    </>
+    </Page>
   );
 }

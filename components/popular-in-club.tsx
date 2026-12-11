@@ -37,7 +37,7 @@ export function PopularInClub({ club, isHost }: { club: Club; isHost: boolean })
       >
         Popular in your club
       </SectionTitle>
-      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:flex-wrap md:gap-y-5">
         {popular.slice(0, 12).map(({ book, memberIds }) => {
           const users = memberIds.map((id) => db.users.find((u) => u.id === id));
           const names = users.map((u) => u?.name).filter(Boolean).join(", ");
