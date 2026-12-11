@@ -25,6 +25,17 @@ npm run dev
 
 Open http://localhost:3000 (narrow the window or use your browser's phone view).
 
+## Pre-commit hooks
+
+Linting, type checking, secret scanning and basic file hygiene run on every commit through [pre-commit](https://pre-commit.com). Install it once (`brew install pre-commit` or `pipx install pre-commit`), then:
+
+```bash
+pre-commit install
+pre-commit run --all-files   # optional: check everything now
+```
+
+Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org), e.g. `feat(shelves): add half-star ratings` or `fix: keep RSVP after reload`.
+
 ## Stack
 
 Next.js (App Router) + TypeScript + Tailwind. See the tech stack doc for where this is going: Supabase for data and auth, Claude for the co-host, Vercel for hosting.
