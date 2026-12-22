@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import { actions, useClub, useStore } from "@/lib/store";
 import { MeetupCard } from "@/components/meetup-card";
 import { MeetupForm } from "@/components/meetup-form";
-import { Button, Card, SectionTitle, TopBar } from "@/components/ui";
+import { Button, Card, SectionTitle, Page, TopBar } from "@/components/ui";
 
 export default function Meetups({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
   const { id } = use(params);
@@ -19,7 +19,7 @@ export default function Meetups({ params, searchParams }: { params: Promise<{ id
   const past = club.meetups.filter((m) => new Date(m.date) < now);
 
   return (
-    <>
+    <Page size="club">
       <TopBar
         title="Meetups"
         back={`/clubs/${id}`}
@@ -65,6 +65,6 @@ export default function Meetups({ params, searchParams }: { params: Promise<{ id
           </>
         )}
       </main>
-    </>
+    </Page>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { coverUrl } from "@/lib/books";
 import type { Book, Club, User } from "@/lib/types";
 
@@ -15,11 +15,11 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const buttonStyles = {
-  primary: "bg-accent text-white active:bg-[#244a40]",
-  secondary: "bg-card text-ink border border-line active:bg-paper",
-  ghost: "text-accent active:bg-accent-soft",
-  ai: "bg-ai text-white active:bg-[#7d4a0f]",
-  danger: "bg-danger text-white active:bg-[#82291e]",
+  primary: "bg-accent text-white hover:bg-[#29524a] active:bg-[#244a40]",
+  secondary: "bg-card text-ink border border-line hover:border-accent/40 active:bg-paper",
+  ghost: "text-accent hover:bg-accent-soft active:bg-accent-soft",
+  ai: "bg-ai text-white hover:bg-[#8a5111] active:bg-[#7d4a0f]",
+  danger: "bg-danger text-white hover:bg-[#933427] active:bg-[#82291e]",
 };
 
 export function Button({ variant = "primary", size = "md", className, ...props }: ButtonProps) {
@@ -227,19 +227,60 @@ export function Pill({ tone = "neutral", children }: { tone?: "neutral" | "accen
   return <span className={cx("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
 }
 
+const pageSizes = {
+  // Forms and other single-column reading.
+  narrow: "md:mx-auto md:max-w-2xl",
+  // Lists and grids; lines up with the header.
+  wide: "md:mx-auto md:max-w-6xl md:px-4",
+  // Beside the club sidebar.
+  club: "md:max-w-3xl",
+};
+
+// Sets how wide a page gets on big screens. On phones it does nothing.
+export function Page({ size, children }: { size: keyof typeof pageSizes; children: React.ReactNode }) {
+  return <div className={pageSizes[size]}>{children}</div>;
+}
+
+// Slides up from the bottom on phones; a centred dialog on wide screens.
+export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 md:items-center md:p-6" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-paper p-4 pb-8 md:max-w-lg md:rounded-3xl md:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line md:hidden" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function TopBar({ title, back, right }: { title?: string; back?: string; right?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line/70 bg-paper/90 px-3 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line/70 bg-paper/90 px-3 backdrop-blur md:static md:z-auto md:h-auto md:border-0 md:bg-transparent md:px-4 md:pb-2 md:pt-8 md:backdrop-blur-none">
       {back ? (
-        <Link href={back} className="flex h-10 w-10 items-center justify-center rounded-full text-ink active:bg-line" aria-label="Back">
+        <Link href={back} className={cx("flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-line/60 active:bg-line md:-ml-2", back === "/" && "md:hidden")} aria-label="Back">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Link>
       ) : (
-        <span className="w-2" />
+        <span className="w-2 md:hidden" />
       )}
-      <h1 className="flex-1 truncate font-serif text-lg font-semibold">{title}</h1>
+      <h1 className="flex-1 truncate font-serif text-lg font-semibold md:overflow-visible md:whitespace-normal md:break-words md:text-3xl md:leading-tight">{title}</h1>
       {right}
     </header>
   );

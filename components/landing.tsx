@@ -5,7 +5,7 @@ import { ButtonLink, SparkleIcon } from "./ui";
 // What a signed-out visitor sees at the home page.
 export function Landing() {
   return (
-    <main className="overflow-hidden pb-10">
+    <main className="overflow-hidden pb-10 md:mx-auto md:max-w-6xl md:px-3">
       <header className="flex items-center justify-between px-5 pb-2 pt-6">
         <Logo />
         <ButtonLink href="/sign-in" variant="secondary" size="sm">
@@ -13,30 +13,32 @@ export function Landing() {
         </ButtonLink>
       </header>
 
-      <section className="px-5 pt-8">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          For book clubs that actually meet
-        </p>
-        <h1 className="mt-4 font-serif text-[38px] font-semibold leading-[1.05] tracking-tight">
-          Your club, <span className="italic text-accent">minus the admin.</span>
-        </h1>
-        <p className="mt-4 text-[16px] leading-relaxed text-muted">
-          Pick the next book, set the date and keep the talk spoiler-free, all in one place. Your AI co-host drafts the reminders, and nothing goes out until you approve it.
-        </p>
-        <div className="mt-6 space-y-3">
-          <ButtonLink href="/sign-in" className="w-full">
-            Start your club
-          </ButtonLink>
-          <p className="text-center text-xs text-muted">No app to download. Works on any phone.</p>
-        </div>
-      </section>
+      <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:pt-10">
+        <section className="px-5 pt-8">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            For book clubs that actually meet
+          </p>
+          <h1 className="mt-4 font-serif text-[38px] font-semibold leading-[1.05] tracking-tight md:text-6xl">
+            Your club, <span className="italic text-accent">minus the admin.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted md:text-lg">
+            Pick the next book, set the date and keep the talk spoiler-free, all in one place. Your AI co-host drafts the reminders, and nothing goes out until you approve it.
+          </p>
+          <div className="mt-6 space-y-3 md:flex md:items-center md:gap-4 md:space-y-0">
+            <ButtonLink href="/sign-in" className="w-full md:w-auto md:px-8">
+              Start your club
+            </ButtonLink>
+            <p className="text-center text-xs text-muted md:text-left md:text-sm">No app to download. Works on any phone or computer.</p>
+          </div>
+        </section>
 
-      <HeroPreview />
+        <HeroPreview />
+      </div>
 
-      <section className="px-5 pt-14">
-        <h2 className="font-serif text-2xl font-semibold leading-tight">From group chat chaos to a club that runs itself</h2>
-        <ol className="mt-6 space-y-5">
+      <section className="px-5 pt-14 md:pt-24">
+        <h2 className="font-serif text-2xl font-semibold leading-tight md:text-4xl">From group chat chaos to a club that runs itself</h2>
+        <ol className="mt-6 space-y-5 md:mt-10 md:grid md:grid-cols-3 md:gap-8 md:space-y-0">
           {[
             ["Start a club, send one link", "Friends tap it and they're in. No passwords, nothing to install."],
             ["Vote on the book, pick the date", "Polls settle the next read. Meetups get RSVPs and a calendar invite."],
@@ -53,8 +55,8 @@ export function Landing() {
         </ol>
       </section>
 
-      <section className="px-5 pt-12">
-        <div className="grid grid-cols-2 gap-3">
+      <section className="px-5 pt-12 md:pt-16">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <Feature icon={<LockIcon />} title="Spoiler-safe talk">
             Topics open as you read, so nobody ruins the ending.
           </Feature>
@@ -70,19 +72,19 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="mx-5 mt-12 rounded-3xl bg-ai-soft px-5 py-6">
+      <section className="mx-5 mt-12 rounded-3xl bg-ai-soft px-5 py-6 md:px-10 md:py-10">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ai">
           <SparkleIcon size={12} /> Your co-host
         </p>
-        <p className="mt-2 font-serif text-xl font-semibold leading-snug">A helper, not a robot in charge.</p>
-        <p className="mt-2 text-sm leading-relaxed text-ink/75">
+        <p className="mt-2 font-serif text-xl font-semibold leading-snug md:text-3xl">A helper, not a robot in charge.</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/75 md:text-base">
           It writes the first draft of the dull parts. You read it, change what you like, and only then does your club see it. The conversation stays between people.
         </p>
       </section>
 
-      <section className="mx-5 mt-12 rounded-3xl bg-accent px-5 py-8 text-center text-white">
-        <p className="font-serif text-2xl font-semibold leading-tight">Your next meeting could be the easiest one yet.</p>
-        <ButtonLink href="/sign-in" variant="secondary" className="mt-6 w-full border-0">
+      <section className="mx-5 mt-12 rounded-3xl bg-accent px-5 py-8 text-center text-white md:py-14">
+        <p className="font-serif text-2xl font-semibold leading-tight md:text-4xl">Your next meeting could be the easiest one yet.</p>
+        <ButtonLink href="/sign-in" variant="secondary" className="mt-6 w-full border-0 md:w-auto md:px-8">
           Start your club
         </ButtonLink>
         <p className="mt-4 text-sm text-white/75">
@@ -105,7 +107,7 @@ export function Landing() {
 // A drawn glimpse of the app: fanned covers, a club card and a co-host draft.
 function HeroPreview() {
   return (
-    <div aria-hidden className="relative mx-5 mt-10 h-[340px] select-none">
+    <div aria-hidden className="relative mx-5 mt-10 h-[340px] select-none md:mx-auto md:w-full md:max-w-md lg:mt-0">
       <div className="absolute inset-x-0 bottom-0 top-10 rounded-3xl bg-[#efe6d6]" />
       <DrawnCover title="Piranesi" author="Susanna Clarke" color="#5b6abf" width={88} className="absolute left-[12%] top-4 -rotate-[9deg]" />
       <DrawnCover title="Remarkably Bright Creatures" author="Shelby Van Pelt" color="#a23b72" width={88} className="absolute right-[12%] top-4 rotate-[9deg]" />

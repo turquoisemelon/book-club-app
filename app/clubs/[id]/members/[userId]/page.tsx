@@ -6,7 +6,7 @@ import { useStore, useClub } from "@/lib/store";
 import { SHELVES, shelfBooks } from "@/lib/shelves";
 import { progressLabel, snapDown } from "@/lib/progress";
 import { ShelfBook } from "@/components/shelf";
-import { Avatar, BookCover, ButtonLink, Card, ClubImage, SectionTitle, TopBar } from "@/components/ui";
+import { Avatar, BookCover, ButtonLink, Card, ClubImage, SectionTitle, Page, TopBar } from "@/components/ui";
 
 const ROW = 12;
 
@@ -26,12 +26,12 @@ export default function MemberProfile({ params }: { params: Promise<{ id: string
 
   if (!user || !membership) {
     return (
-      <>
+      <Page size="club">
         <TopBar title="Member" back={back} />
         <main className="px-4">
           <Card className="mt-4 text-center text-sm text-muted">This person isn&apos;t in {club.name} anymore.</Card>
         </main>
-      </>
+      </Page>
     );
   }
 
@@ -43,7 +43,7 @@ export default function MemberProfile({ params }: { params: Promise<{ id: string
   const hasBooks = shelves.some((s) => s.books.length);
 
   return (
-    <>
+    <Page size="club">
       <TopBar title={isMe ? "Your profile" : user.name} back={back} />
       <main className="px-4 pb-6">
         <div className="mt-6 flex flex-col items-center text-center">
@@ -128,7 +128,7 @@ export default function MemberProfile({ params }: { params: Promise<{ id: string
           </>
         )}
       </main>
-    </>
+    </Page>
   );
 }
 
@@ -138,7 +138,7 @@ function BookRow({ books }: { books: ReturnType<typeof shelfBooks> }) {
   const [all, setAll] = useState(false);
   if (all) {
     return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] justify-items-center gap-x-3 gap-y-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] justify-items-center gap-x-3 md:justify-items-start gap-y-5">
         {books.map(({ book, entry }) => (
           <ShelfBook key={entry.bookId} book={book!} entry={entry} width={84} />
         ))}
@@ -146,7 +146,7 @@ function BookRow({ books }: { books: ReturnType<typeof shelfBooks> }) {
     );
   }
   return (
-    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:flex-wrap md:gap-y-5">
       {books.slice(0, ROW).map(({ book, entry }) => (
         <ShelfBook key={entry.bookId} book={book!} entry={entry} width={84} />
       ))}

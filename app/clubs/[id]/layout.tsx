@@ -16,7 +16,7 @@ export default function ClubLayout({ children, params }: { children: React.React
         <p className="mb-4 text-muted">
           {synced
             ? "This club doesn't exist, or it's private and you're not a member."
-            : "This club doesn't exist on this phone. Clubs in the prototype live only in the browser you made them in."}
+            : "This club doesn't exist on this device. Clubs in the prototype live only in the browser you made them in."}
         </p>
         <Link href="/" className="font-medium text-accent">
           Back home
@@ -26,9 +26,9 @@ export default function ClubLayout({ children, params }: { children: React.React
   }
 
   return (
-    <div className="pb-24">
-      {children}
+    <div className="pb-24 md:mx-auto md:flex md:max-w-6xl md:items-start md:gap-4 md:px-4 lg:gap-8">
       <ClubNav clubId={id} />
+      <div className="min-w-0 md:flex-1">{children}</div>
     </div>
   );
 }

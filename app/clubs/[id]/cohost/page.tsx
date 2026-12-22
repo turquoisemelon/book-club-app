@@ -5,7 +5,7 @@ import { actions, useClub, useStore } from "@/lib/store";
 import { timeAgo } from "@/lib/format";
 import type { Draft, DraftKind } from "@/lib/types";
 import { spanLabel } from "@/lib/progress";
-import { Button, Card, Pill, SectionTitle, SparkleIcon, TopBar, cx, inputClass } from "@/components/ui";
+import { Button, Card, Pill, SectionTitle, SparkleIcon, Page, TopBar, cx, inputClass } from "@/components/ui";
 
 const destination: Record<DraftKind, string> = {
   questions: "Posts as a new discussion topic",
@@ -63,10 +63,10 @@ export default function Cohost({ params }: { params: Promise<{ id: string }> }) 
 
   if (!isHost) {
     return (
-      <>
+      <Page size="club">
         <TopBar title="Co-host" back={`/clubs/${id}`} />
         <p className="p-8 text-center text-sm text-muted">Only the host sees the co-host. Switch to host view on the home screen.</p>
-      </>
+      </Page>
     );
   }
 
@@ -82,7 +82,7 @@ export default function Cohost({ params }: { params: Promise<{ id: string }> }) 
   ];
 
   return (
-    <>
+    <Page size="club">
       <TopBar title="Co-host" back={`/clubs/${id}`} />
       <main className="px-4">
         <div className="mt-4 rounded-2xl bg-ai-soft p-4 text-ai">
@@ -101,7 +101,7 @@ export default function Cohost({ params }: { params: Promise<{ id: string }> }) 
         </div>
 
         <SectionTitle>Ask your co-host</SectionTitle>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {asks.map((a) => (
             <button
               key={a.kind}
@@ -114,7 +114,7 @@ export default function Cohost({ params }: { params: Promise<{ id: string }> }) 
                 mutate((d) => actions.askCohost(d, id, a.kind));
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="rounded-2xl border border-line bg-card p-3 text-left transition active:bg-ai-soft disabled:opacity-50"
+              className="flex flex-col items-start rounded-2xl border border-line bg-card p-3 text-left transition hover:border-ai/40 active:bg-ai-soft disabled:opacity-50"
             >
               <SparkleIcon size={16} />
               <p className="mt-2 font-medium leading-tight">{a.title}</p>
@@ -172,6 +172,6 @@ export default function Cohost({ params }: { params: Promise<{ id: string }> }) 
           Prototype note: these drafts are written from templates so you can try the flow. In the real app, Claude writes them from your club&apos;s books, schedule and notes.
         </p>
       </main>
-    </>
+    </Page>
   );
 }

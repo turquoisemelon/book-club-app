@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { SHELVES, shelfBooks, type ShelfName } from "@/lib/shelves";
 import { ShelfBook } from "@/components/shelf";
-import { Card, TopBar, cx } from "@/components/ui";
+import { Card, Page, TopBar, cx } from "@/components/ui";
 
 export default function Books({ searchParams }: { searchParams: Promise<{ shelf?: string }> }) {
   const { shelf: asked } = use(searchParams);
@@ -17,7 +17,7 @@ export default function Books({ searchParams }: { searchParams: Promise<{ shelf?
   const books = lists[shelf];
 
   return (
-    <>
+    <Page size="wide">
       <TopBar
         title="Your books"
         back="/"
@@ -40,7 +40,7 @@ export default function Books({ searchParams }: { searchParams: Promise<{ shelf?
           ))}
         </div>
         {books.length ? (
-          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] justify-items-center gap-x-3 gap-y-5">
+          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] justify-items-center gap-x-3 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] md:justify-items-start md:gap-y-8">
             {books.map(({ book, entry }) => (
               <ShelfBook key={entry.bookId} book={book!} entry={entry} width={100} />
             ))}
@@ -49,6 +49,6 @@ export default function Books({ searchParams }: { searchParams: Promise<{ shelf?
           <Card className="mt-4 text-center text-sm text-muted">Nothing on this shelf yet.</Card>
         )}
       </main>
-    </>
+    </Page>
   );
 }

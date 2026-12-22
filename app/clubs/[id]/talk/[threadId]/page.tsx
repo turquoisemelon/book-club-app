@@ -7,7 +7,7 @@ import { actions, canDeletePost, canDeleteThread, useClub, useStore } from "@/li
 import { timeAgo } from "@/lib/format";
 import { ProgressPicker } from "@/components/progress-picker";
 import { spanLabel } from "@/lib/progress";
-import { AiLabel, Avatar, Button, Card, TopBar, inputClass } from "@/components/ui";
+import { AiLabel, Avatar, Button, Card, Page, TopBar, inputClass } from "@/components/ui";
 
 export default function ThreadPage({ params }: { params: Promise<{ id: string; threadId: string }> }) {
   const { id, threadId } = use(params);
@@ -53,7 +53,7 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string; t
 
   if (locked) {
     return (
-      <>
+      <Page size="club">
         <TopBar title="Spoilers ahead" back={`/clubs/${id}/talk`} right={deleteTopicButton} />
         {confirmTopicCard && <div className="px-4 pt-4">{confirmTopicCard}</div>}
         <main className="px-4 pt-10 text-center">
@@ -68,14 +68,14 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string; t
             </Card>
           )}
         </main>
-      </>
+      </Page>
     );
   }
 
   return (
-    <>
+    <Page size="club">
       <TopBar title={thread.title} back={`/clubs/${id}/talk`} right={deleteTopicButton} />
-      <main className="space-y-3 px-4 pb-40 pt-4">
+      <main className="space-y-3 px-4 pb-40 pt-4 md:pb-6">
         {confirmTopicCard}
         {thread.gate > 0 && (
           <p className="px-1 text-xs text-muted">
@@ -132,7 +132,7 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string; t
         {thread.posts.length === 0 && <p className="py-8 text-center text-sm text-muted">Be the first to say something.</p>}
       </main>
       <form
-        className="fixed bottom-[60px] left-1/2 z-20 flex w-full max-w-md -translate-x-1/2 gap-2 border-t border-line bg-paper p-3"
+        className="fixed bottom-[60px] left-1/2 z-20 flex w-full max-w-md -translate-x-1/2 gap-2 border-t border-line bg-paper p-3 md:sticky md:-bottom-1 md:left-auto md:max-w-none md:translate-x-0 md:px-4 md:pb-5 md:pt-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (!text.trim()) return;
@@ -145,6 +145,6 @@ export default function ThreadPage({ params }: { params: Promise<{ id: string; t
           Send
         </Button>
       </form>
-    </>
+    </Page>
   );
 }

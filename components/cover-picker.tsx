@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { searchCovers, shrinkImage, type CoverOption } from "@/lib/books";
-import type { Book } from "@/lib/types";
-import { BookCover, Button, cx, inputClass } from "./ui";
+import { searchCovers } from "@/lib/api/covers";
+import { shrinkImage } from "@/lib/books";
+import type { Book, CoverOption } from "@/lib/types";
+import { BookCover, Button, Sheet, cx, inputClass } from "./ui";
 
 // Lets a host give a book a cover: pick one found online by title and author,
 // upload a photo, or paste an image link.
@@ -127,21 +128,18 @@ export function CoverPicker({ title, author, value, onChange }: { title: string;
 export function CoverSheet({ book, onSave, onClose }: { book: Book; onSave: (cover?: string) => void; onClose: () => void }) {
   const [cover, setCover] = useState(book.cover);
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30" onClick={onClose}>
-      <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-paper p-4 pb-8" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <h2 className="font-serif text-xl font-semibold">{book.title}</h2>
-        {book.author && <p className="mb-4 text-sm text-muted">{book.author}</p>}
-        <CoverPicker title={book.title} author={book.author} value={cover} onChange={setCover} />
-        <div className="mt-5 flex gap-2">
-          <Button variant="secondary" className="flex-1" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button className="flex-1" onClick={() => onSave(cover)}>
-            Save cover
-          </Button>
-        </div>
+    <Sheet label={`Cover of ${book.title}`} onClose={onClose}>
+      <h2 className="font-serif text-xl font-semibold">{book.title}</h2>
+      {book.author && <p className="mb-4 text-sm text-muted">{book.author}</p>}
+      <CoverPicker title={book.title} author={book.author} value={cover} onChange={setCover} />
+      <div className="mt-5 flex gap-2">
+        <Button variant="secondary" className="flex-1" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button className="flex-1" onClick={() => onSave(cover)}>
+          Save cover
+        </Button>
       </div>
-    </div>
+    </Sheet>
   );
 }

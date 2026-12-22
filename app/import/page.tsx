@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { actions, useStore } from "@/lib/store";
 import { shelfLabel } from "@/lib/shelves";
 import { parseGoodreads, SAMPLE_GOODREADS_CSV, type ImportRow } from "@/lib/books";
-import { BookCover, Button, Card, Pill, TopBar } from "@/components/ui";
+import { BookCover, Button, Card, Pill, Page, TopBar } from "@/components/ui";
 
 
 export default function Import() {
@@ -27,7 +27,7 @@ export default function Import() {
   const unmatched = rows?.filter((r) => !r.matched) ?? [];
 
   return (
-    <>
+    <Page size="narrow">
       <TopBar title="Goodreads import" back="/" />
       <main className="px-4 pb-4 pt-4">
         {!rows ? (
@@ -50,7 +50,7 @@ export default function Import() {
                 <span className="font-semibold">2.</span> Download the CSV file it gives you. If you exported on a computer, open this page there too, or send the file to your phone.
               </li>
               <li>
-                <span className="font-semibold">3.</span> Choose it here. We read the file on your phone and keep only your book list: titles, shelves and ratings, never your reviews or notes.
+                <span className="font-semibold">3.</span> Choose it here. We read the file on your device and keep only your book list: titles, shelves and ratings, never your reviews or notes.
               </li>
             </ol>
             <label className="mt-6 flex h-12 cursor-pointer items-center justify-center rounded-full bg-accent text-[15px] font-medium text-white">
@@ -113,6 +113,6 @@ export default function Import() {
           </>
         )}
       </main>
-    </>
+    </Page>
   );
 }
