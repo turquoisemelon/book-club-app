@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { actions, useClub, useStore } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { BookSearch } from "@/components/book-search";
-import { AvatarStack, BookCover, Button, Card, Pill, SectionTitle, SparkleIcon, TopBar, cx } from "@/components/ui";
+import { AvatarStack, BookCover, Button, Card, Pill, SectionTitle, SparkleIcon, Page, TopBar, cx } from "@/components/ui";
 
 export default function Polls({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -22,7 +22,7 @@ export default function Polls({ params }: { params: Promise<{ id: string }> }) {
   const myVote = open?.options.find((o) => o.votes.includes(db.meId))?.bookId;
 
   return (
-    <>
+    <Page size="club">
       <TopBar title={t("Polls")} back={`/clubs/${id}`} />
       <main className="px-4">
         {open ? (
@@ -147,6 +147,6 @@ export default function Polls({ params }: { params: Promise<{ id: string }> }) {
           }}
         />
       )}
-    </>
+    </Page>
   );
 }

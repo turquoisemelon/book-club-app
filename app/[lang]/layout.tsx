@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Fraunces, Inter } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
+import { AppHeader } from "@/components/app-header";
 import { PendingInvite } from "@/components/pending-invite";
 import { StoreProvider } from "@/lib/store";
 import { I18nProvider } from "@/lib/i18n";
@@ -53,11 +54,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={`${inter.variable} ${fraunces.variable} antialiased`}>
       <body>
-        <div className="mx-auto min-h-dvh w-full max-w-md bg-paper shadow-[0_0_40px_rgba(0,0,0,0.06)]">
+        <div className="mx-auto min-h-dvh w-full max-w-md bg-paper shadow-[0_0_40px_rgba(0,0,0,0.06)] md:max-w-none md:shadow-none">
           <I18nProvider locale={lang}>
             <AuthProvider>
               <PendingInvite />
-              <StoreProvider>{children}</StoreProvider>
+              <StoreProvider>
+                <AppHeader />
+                {children}
+              </StoreProvider>
             </AuthProvider>
           </I18nProvider>
         </div>

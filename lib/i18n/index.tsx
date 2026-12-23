@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, Fragment, useContext, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { daysUntil, formatDay, formatTime, timeAgo } from "@/lib/format";
 import { LOCALE_COOKIE, type Locale } from "./locales";
 import { translate, type Vars } from "./translate";
@@ -43,4 +44,10 @@ export function useI18n() {
       daysUntil: (iso: string) => daysUntil(iso, locale),
     };
   }, [locale]);
+}
+
+// The address as the reader sees it. Pages are served from /tr/... or /en/...
+// behind the scenes (see proxy.ts), and usePathname() can report either form.
+export function usePublicPathname() {
+  return usePathname().replace(/^\/(en|tr)(?=\/|$)/, "") || "/";
 }

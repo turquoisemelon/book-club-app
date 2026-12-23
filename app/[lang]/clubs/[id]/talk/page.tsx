@@ -8,7 +8,7 @@ import { uid } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { ProgressPicker } from "@/components/progress-picker";
 import { STEPS, gateLabel, snapDown, spanLabel } from "@/lib/progress";
-import { Button, Card, Field, Pill, SectionTitle, TopBar, inputClass } from "@/components/ui";
+import { Button, Card, Field, Pill, SectionTitle, Page, TopBar, inputClass } from "@/components/ui";
 
 export default function Talk({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -25,7 +25,7 @@ export default function Talk({ params }: { params: Promise<{ id: string }> }) {
   const threads = club.threads.filter((th) => !th.bookId || th.bookId === club.currentBookId).sort((a, b) => a.gate - b.gate);
 
   return (
-    <>
+    <Page size="club">
       <TopBar title={t("Talk")} back={`/clubs/${id}`} />
       <main className="px-4">
         {book && me && (
@@ -102,6 +102,6 @@ export default function Talk({ params }: { params: Promise<{ id: string }> }) {
           {threads.length === 0 && <Card className="text-center text-sm text-muted">{t("No topics yet. Start one!")}</Card>}
         </div>
       </main>
-    </>
+    </Page>
   );
 }

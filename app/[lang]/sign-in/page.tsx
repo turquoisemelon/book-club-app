@@ -130,7 +130,7 @@ function Panel({ icon, title, children }: { icon?: React.ReactNode; title: strin
 export default function SignIn() {
   const { t } = useI18n();
   return (
-    <main className="min-h-dvh overflow-hidden px-5 pb-10">
+    <main className="min-h-dvh overflow-hidden px-5 pb-10 md:mx-auto md:max-w-lg md:pt-8">
       <header className="flex items-center justify-between pb-2 pt-6">
         <Logo />
         <Link href="/" className="text-sm font-medium text-muted">

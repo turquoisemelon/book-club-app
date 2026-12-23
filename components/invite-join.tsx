@@ -48,7 +48,7 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
   if (preview === undefined) return <div className="min-h-dvh" />;
   if (preview === null) {
     return (
-      <main className="flex min-h-dvh flex-col px-5 pb-10">
+      <main className="flex min-h-dvh flex-col px-5 pb-10 md:mx-auto md:max-w-lg">
         <header className="pt-6">
           <Logo />
         </header>
@@ -98,7 +98,7 @@ export function InviteJoin({ clubId, code }: { clubId: string; code: string }) {
   ].filter(Boolean);
 
   return (
-    <main className="px-5 pb-10">
+    <main className="px-5 pb-10 md:mx-auto md:max-w-lg md:pt-8">
       <header className="pb-2 pt-6">
         <Logo />
       </header>

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { shrinkSquare } from "@/lib/books";
 import { colorFor } from "@/lib/remote";
 import { useStore } from "@/lib/store";
-import { Avatar, Button, ButtonLink, Card, Field, TopBar, cx, inputClass } from "@/components/ui";
+import { Avatar, Button, ButtonLink, Card, Field, Page, TopBar, cx, inputClass } from "@/components/ui";
 import { setLocale, useI18n } from "@/lib/i18n";
 import { LOCALE_NAMES, LOCALES } from "@/lib/i18n/locales";
 
@@ -190,17 +190,17 @@ export default function Account() {
 
   if (saved?.kind === "welcome") {
     return (
-      <>
+      <Page size="narrow">
         <TopBar title={t("Your account")} back="/" />
         <main className="px-5 pb-10 pt-6">
           <WelcomeDone name={saved.name} />
         </main>
-      </>
+      </Page>
     );
   }
 
   return (
-    <>
+    <Page size="narrow">
       <TopBar title={t("Your account")} back="/" />
       <main className="space-y-4 px-5 pb-10 pt-6">
         {!enabled ? (
@@ -256,6 +256,6 @@ export default function Account() {
           </Card>
         )}
       </main>
-    </>
+    </Page>
   );
 }
