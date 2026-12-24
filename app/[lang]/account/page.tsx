@@ -35,7 +35,6 @@ function PictureForm() {
       <Avatar user={{ id: user.id, name: profile?.name || user.email || "?", color: colorFor(user.id), avatar }} size={72} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{t("Profile picture")}</p>
-        <p className="text-xs text-muted">{t("Shows next to your name in your clubs.")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => fileRef.current?.click()}>
             {t(busy ? "Saving…" : avatar ? "Change" : "Add a photo")}
