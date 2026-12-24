@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { searchCovers } from "@/lib/api/covers";
+import { searchCovers } from "@/lib/api/books";
 import { shrinkImage } from "@/lib/books";
 import type { Book, CoverOption } from "@/lib/types";
 import { BookCover, Button, Sheet, cx, inputClass } from "./ui";

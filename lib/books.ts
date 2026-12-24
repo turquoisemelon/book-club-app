@@ -2,7 +2,8 @@ import { msg } from "./i18n/translate";
 import type { Book } from "./types";
 
 export function coverUrl(book: Book, size: "S" | "M" | "L" = "M") {
-  if (book.cover) return book.cover;
+  if (size !== "L" && book.thumbnail) return book.thumbnail;
+  if (book.cover || book.thumbnail) return book.cover ?? book.thumbnail;
   if (book.coverId) return `https://covers.openlibrary.org/b/id/${book.coverId}-${size}.jpg?default=false`;
   if (book.isbn) return `https://covers.openlibrary.org/b/isbn/${book.isbn}-${size}.jpg?default=false`;
   return undefined;

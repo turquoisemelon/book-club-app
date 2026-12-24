@@ -88,7 +88,11 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                     <BookCover book={book} width={84} />
                   )}
                   <div className="min-w-0">
-                    <h3 className="font-serif text-xl font-semibold leading-tight">{book.title}</h3>
+                    <h3 className="font-serif text-xl font-semibold leading-tight">
+                      <Link href={`/books/${encodeURIComponent(book.id)}`} className="hover:text-accent">
+                        {book.title}
+                      </Link>
+                    </h3>
                     <p className="text-sm text-muted">{book.author}</p>
                     {book.blurb && <p className="mt-2 text-sm leading-snug">{book.blurb}</p>}
                     {isHost && !finishing && (

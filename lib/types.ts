@@ -14,9 +14,17 @@ export type Book = {
   author: string;
   isbn?: string;
   coverId?: number;
-  // A cover the host picked: an image URL found online, or a small uploaded
-  // photo stored as a data: URL. Wins over coverId/isbn when set.
+  // Google Books volume id, for books found through search.
+  googleId?: string;
+  // The book's cover: Google's image, or one the host picked (an image URL, or
+  // a small uploaded photo stored as a data: URL). Wins over coverId/isbn.
   cover?: string;
+  // Small version of `cover`. Unset when the host picked their own.
+  thumbnail?: string;
+  // Only loaded for the book page.
+  publisher?: string;
+  description?: string;
+  isbn10?: string;
   pages?: number;
   sections: number;
   sectionLabel: "Chapter" | "Part";
@@ -28,7 +36,7 @@ export type CoverOption = {
   url: string;
   title: string;
   author?: string;
-  source: "Open Library" | "Google Books";
+  source: "Google Books";
 };
 
 export type Membership = {
@@ -121,6 +129,13 @@ export type PastRead = {
   metAt: string;
 };
 
+// A book someone thinks the club could read one day.
+export type ClubPick = {
+  bookId: string;
+  addedBy: string;
+  at: string;
+};
+
 export type Club = {
   id: string;
   name: string;
@@ -140,6 +155,7 @@ export type Club = {
   joinRequests: JoinRequest[];
   // Optional so clubs saved before this field existed keep loading.
   pastReads?: PastRead[];
+  picks?: ClubPick[];
 };
 
 export type ShelfEntry = {
@@ -158,6 +174,8 @@ export type DB = {
   books: Book[];
   clubs: Club[];
   shelves: Record<string, ShelfEntry[]>;
+  // Books you marked with a heart, newest first. Only yours are ever loaded.
+  favorites?: string[];
   // Clubs you asked to join and haven't heard back from.
   requested: string[];
   // Clubs whose host said no. Optional so older saved data keeps loading.

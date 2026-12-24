@@ -26,8 +26,11 @@ Run each file in [`supabase/migrations`](../supabase/migrations) once, in number
 | [`0006_progress_percent.sql`](../supabase/migrations/0006_progress_percent.sql) | Reading progress in quarters of the book (25/50/75/100%) instead of chapters. Run after the app update that uses quarters is live. |
 | [`0007_avatars.sql`](../supabase/migrations/0007_avatars.sql) | Profile pictures |
 | [`0009_join_requests.sql`](../supabase/migrations/0009_join_requests.sql) | "Ask to join" from the directory: requests hosts can approve or decline |
+| [`0010_google_books.sql`](../supabase/migrations/0010_google_books.sql) | **Deletes all books and shelves**, then recreates the books table for Google Books. Run it once only, together with the app update that uses it |
+| [`0011_book_covers_storage.sql`](../supabase/migrations/0011_book_covers_storage.sql) | Storage for book cover images |
+| [`0012_favorites.sql`](../supabase/migrations/0012_favorites.sql) | Favorite books (the heart on a book's page) |
 
-When a new file appears here in a later update, run just that one. Running a file twice does no harm.
+When a new file appears here in a later update, run just that one. Running a file twice does no harm, except `0010`, which would delete everyone's books again.
 
 ## 3. Tell Supabase where the app lives
 
