@@ -1,5 +1,6 @@
 "use client";
 
+import { msg } from "./i18n/translate";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase/client";
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const saveName = useCallback(
     async (name: string) => {
-      if (!supabase || !user) return "Not signed in.";
+      if (!supabase || !user) return msg("Not signed in.");
       const { data, error } = await supabase.from("profiles").upsert({ id: user.id, name: name.trim() }).select("*").single();
       if (error) return error.message;
       setProfile(data);
@@ -68,9 +69,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const saveAvatar = useCallback(
     async (avatar: string | null) => {
-      if (!supabase || !user) return "Not signed in.";
+      if (!supabase || !user) return msg("Not signed in.");
       const { data, error } = await supabase.from("profiles").update({ avatar_url: avatar }).eq("id", user.id).select("*").single();
-      if (error) return /avatar_url/.test(error.message) ? "Profile pictures aren't switched on yet (run 0007_avatars.sql in Supabase)." : error.message;
+      if (error) return /avatar_url/.test(error.message) ? msg("Profile pictures aren't switched on yet (run 0007_avatars.sql in Supabase).") : error.message;
       setProfile(data);
       return null;
     },

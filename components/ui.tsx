@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useEffectEvent, useState } from "react";
 import { coverUrl } from "@/lib/books";
 import type { Book, Club, User } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -121,6 +122,7 @@ const coverColors = ["#2f5d50", "#9a5b13", "#5b6abf", "#a23b72", "#2d7d9a", "#6b
 
 export function BookCover({ book, width = 64 }: { book?: Book; width?: number }) {
   // Remember which URL failed, so picking a new cover gets a fresh try.
+  const { t } = useI18n();
   const [failedUrl, setFailedUrl] = useState<string>();
   const height = Math.round(width * 1.5);
   const url = book ? coverUrl(book, width > 90 ? "L" : "M") : undefined;
@@ -150,7 +152,7 @@ export function BookCover({ book, width = 64 }: { book?: Book; width?: number })
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={url}
-      alt={`Cover of ${book.title}`}
+      alt={t("Cover of {title}", { title: book.title })}
       width={width}
       height={height}
       loading="lazy"
@@ -196,6 +198,7 @@ function hashString(s: string) {
 // A club's picture: the cover of its current (or latest) book, or a tile with
 // the club's initials when it hasn't read anything yet.
 export function ClubImage({ club, books, width = 64 }: { club: Club; books: Book[]; width?: number }) {
+  const { t } = useI18n();
   const book = clubCoverBook(club, books);
   if (book) return <BookCover book={book} width={width} />;
   const height = Math.round(width * 1.5);
@@ -203,7 +206,7 @@ export function ClubImage({ club, books, width = 64 }: { club: Club; books: Book
   return (
     <div
       role="img"
-      aria-label={`${club.name} club`}
+      aria-label={t("{name} club", { name: club.name })}
       className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-md text-white shadow-sm"
       style={{ width, height, background: `linear-gradient(160deg, ${color}, color-mix(in srgb, ${color} 70%, black))` }}
     >
@@ -269,10 +272,11 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
 }
 
 export function TopBar({ title, back, right }: { title?: string; back?: string; right?: React.ReactNode }) {
+  const { t } = useI18n();
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line/70 bg-paper/90 px-3 backdrop-blur md:static md:z-auto md:h-auto md:border-0 md:bg-transparent md:px-4 md:pb-2 md:pt-8 md:backdrop-blur-none">
       {back ? (
-        <Link href={back} className={cx("flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-line/60 active:bg-line md:-ml-2", back === "/" && "md:hidden")} aria-label="Back">
+        <Link href={back} className={cx("flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-line/60 active:bg-line md:-ml-2", back === "/" && "md:hidden")} aria-label={t("Back")}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>
@@ -295,9 +299,10 @@ export function SparkleIcon({ size = 16 }: { size?: number }) {
 }
 
 export function AiLabel() {
+  const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ai">
-      <SparkleIcon size={11} /> drafted with AI
+      <SparkleIcon size={11} /> {t("drafted with AI")}
     </span>
   );
 }

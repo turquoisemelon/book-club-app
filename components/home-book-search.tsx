@@ -6,6 +6,7 @@ import { shelfLabel } from "@/lib/shelves";
 import { actions, useStore } from "@/lib/store";
 import type { Book } from "@/lib/types";
 import { BookCover, Button, Card, Pill, inputClass } from "./ui";
+import { useI18n } from "@/lib/i18n";
 
 const MIN_LENGTH = 3;
 
@@ -15,6 +16,7 @@ type Outcome = { query: string; books: Book[]; failed?: boolean };
 // (https://openlibrary.org/dev/docs/api/search) and adds them to your shelf.
 export function HomeBookSearch() {
   const { db, mutate } = useStore();
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome>();
   const inputId = useId();
@@ -51,25 +53,25 @@ export function HomeBookSearch() {
   return (
     <section className="mt-6">
       <label htmlFor={inputId} className="mb-2 block px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
-        Find a book
+        {t("Find a book")}
       </label>
       <input
         id={inputId}
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Search by title, author or ISBN"
+        placeholder={t("Search by title, author or ISBN")}
         autoComplete="off"
         className={inputClass}
       />
       <div role="status">
-        {searchable && !current && <p className="px-1 pt-3 text-sm text-muted">Searching…</p>}
-        {current?.failed && <p className="px-1 pt-3 text-sm text-danger">Couldn&apos;t reach Open Library. Check your connection and try again.</p>}
-        {current && !current.failed && current.books.length === 0 && <p className="px-1 pt-3 text-sm text-muted">No books found for “{query}”.</p>}
+        {searchable && !current && <p className="px-1 pt-3 text-sm text-muted">{t("Searching…")}</p>}
+        {current?.failed && <p className="px-1 pt-3 text-sm text-danger">{t("Couldn't reach Open Library. Check your connection and try again.")}</p>}
+        {current && !current.failed && current.books.length === 0 && <p className="px-1 pt-3 text-sm text-muted">{t("No books found for “{query}”.", { query })}</p>}
       </div>
       {current && current.books.length > 0 && (
         <Card className="mt-3">
-          <ul aria-label="Search results" className="grid gap-4 md:grid-cols-2 md:gap-x-8">
+          <ul aria-label={t("Search results")} className="grid gap-4 md:grid-cols-2 md:gap-x-8">
             {current.books.map((book) => {
               const shelf = shelfOf(book);
               return (
@@ -79,26 +81,26 @@ export function HomeBookSearch() {
                     <p className="line-clamp-2 font-medium leading-snug">{book.title}</p>
                     <p className="truncate text-sm text-muted">
                       {book.author}
-                      {book.pages ? ` · ${book.pages} pages` : ""}
+                      {book.pages ? ` · ${t("{n} pages", { n: book.pages })}` : ""}
                     </p>
                   </div>
                   {shelf ? (
-                    <Pill tone="accent">{shelfLabel(shelf)}</Pill>
+                    <Pill tone="accent">{t(shelfLabel(shelf))}</Pill>
                   ) : (
                     <Button
                       variant="secondary"
                       size="sm"
-                      aria-label={`Add ${book.title} to Want to read`}
+                      aria-label={t("Add {title} to Want to read", { title: book.title })}
                       onClick={() => mutate((d) => actions.importShelf(d, [{ book, shelf: "to-read" }]))}
                     >
-                      Add
+                      {t("Add")}
                     </Button>
                   )}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-4 text-xs text-muted">Results from Open Library</p>
+          <p className="mt-4 text-xs text-muted">{t("Results from Open Library")}</p>
         </Card>
       )}
     </section>

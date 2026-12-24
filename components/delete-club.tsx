@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { actions, useStore } from "@/lib/store";
 import type { Club } from "@/lib/types";
 import { Button, Card, Field, inputClass } from "./ui";
+import { useI18n } from "@/lib/i18n";
 
 // Host-only. Deleting asks the host to type the club's name first, because it
 // removes the club's meetups, polls and talk for everyone and can't be undone.
 export function DeleteClub({ club }: { club: Club }) {
   const { mutate } = useStore();
   const router = useRouter();
+  const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const matches = typed.trim().toLowerCase() === club.name.trim().toLowerCase();
@@ -19,11 +21,11 @@ export function DeleteClub({ club }: { club: Club }) {
     return (
       <Card className="mt-3 flex items-center gap-3">
         <div className="flex-1">
-          <p className="font-medium">Delete this club</p>
-          <p className="text-sm text-muted">Removes the club, its meetups, polls and talk for every member.</p>
+          <p className="font-medium">{t("Delete this club")}</p>
+          <p className="text-sm text-muted">{t("Removes the club, its meetups, polls and talk for every member.")}</p>
         </div>
         <Button size="sm" variant="secondary" className="text-danger" onClick={() => setConfirming(true)}>
-          Delete
+          {t("Delete")}
         </Button>
       </Card>
     );
@@ -31,12 +33,17 @@ export function DeleteClub({ club }: { club: Club }) {
 
   return (
     <Card className="mt-3 space-y-3">
-      <h2 className="font-serif text-lg font-semibold text-danger">Delete {club.name}?</h2>
+      <h2 className="font-serif text-lg font-semibold text-danger">{t("Delete {name}?", { name: club.name })}</h2>
       <p className="text-sm text-muted">
-        This removes the club for all {club.members.length} {club.members.length === 1 ? "member" : "members"}, along with its meetups, polls, talk threads and past reads. You can&apos;t undo this.
+        {t(
+          club.members.length === 1
+            ? "This removes the club for its {n} member, along with its meetups, polls, talk threads and past reads. You can't undo this."
+            : "This removes the club for all {n} members, along with its meetups, polls, talk threads and past reads. You can't undo this.",
+          { n: club.members.length },
+        )}
       </p>
-      <Field label={`Type ${club.name} to confirm`}>
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} autoComplete="off" aria-label="Club name" />
+      <Field label={t("Type {name} to confirm", { name: club.name })}>
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} autoComplete="off" aria-label={t("Club name")} />
       </Field>
       <div className="flex gap-2 pt-1">
         <Button
@@ -47,7 +54,7 @@ export function DeleteClub({ club }: { club: Club }) {
             setTyped("");
           }}
         >
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           variant="danger"
@@ -58,7 +65,7 @@ export function DeleteClub({ club }: { club: Club }) {
             mutate((d) => actions.deleteClub(d, club.id));
           }}
         >
-          Delete club
+          {t("Delete club")}
         </Button>
       </div>
     </Card>

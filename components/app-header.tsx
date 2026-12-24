@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { useI18n, usePublicPathname } from "@/lib/i18n";
+import { msg } from "@/lib/i18n/translate";
 import { useStore } from "@/lib/store";
 import { Logo } from "./brand";
 import { Avatar, cx } from "./ui";
 
 const links = [
-  { href: "/", label: "Your clubs", under: "/clubs" },
-  { href: "/books", label: "Your books", under: "/books" },
-  { href: "/directory", label: "Find a club", under: "/directory" },
+  { href: "/", label: msg("Your clubs"), under: "/clubs" },
+  { href: "/books", label: msg("Your books"), under: "/books" },
+  { href: "/directory", label: msg("Find a club"), under: "/directory" },
 ];
 
 // The bar across the top on wide screens. Phones get each page's own header
 // and, inside a club, the tab bar instead.
 export function AppHeader() {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
+  const { t } = useI18n();
   const auth = useAuth();
   const { db } = useStore();
   const me = db.users.find((u) => u.id === db.meId);
@@ -29,7 +31,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-20 hidden border-b border-line/70 bg-paper/90 backdrop-blur md:block">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-8">
         <Logo />
-        <nav aria-label="Main" className="flex flex-1 gap-1">
+        <nav aria-label={t("Main")} className="flex flex-1 gap-1">
           {links.map((l) => {
             const active = pathname === l.href || pathname.startsWith(l.under);
             return (
@@ -39,7 +41,7 @@ export function AppHeader() {
                 aria-current={pathname === l.href ? "page" : undefined}
                 className={cx("rounded-full px-3.5 py-2 text-sm font-medium transition", active ? "bg-accent-soft text-accent" : "text-muted hover:text-ink")}
               >
-                {l.label}
+                {t(l.label)}
               </Link>
             );
           })}
@@ -51,7 +53,7 @@ export function AppHeader() {
           </Link>
         ) : signedOut ? (
           <Link href="/sign-in" className="text-sm font-medium text-accent">
-            Sign in
+            {t("Sign in")}
           </Link>
         ) : !auth.enabled ? (
           <span className="flex items-center gap-2 text-sm text-muted">

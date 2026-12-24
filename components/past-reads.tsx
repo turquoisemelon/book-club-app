@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { actions, useStore } from "@/lib/store";
-import { formatDay, formatTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { Club, PastRead } from "@/lib/types";
 import { CoverPicker } from "./cover-picker";
 import { BookCover, Button, Card, Field, SectionTitle, inputClass } from "./ui";
@@ -17,6 +17,7 @@ function localParts(iso: string) {
 
 export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
   const { db, mutate } = useStore();
+  const { t, formatDay, formatTime } = useI18n();
   // "new" while adding a book, a past read's id while editing it.
   const [open, setOpen] = useState<string>();
   const [title, setTitle] = useState("");
@@ -60,28 +61,28 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
 
   const form = (
     <Card className="mb-3 space-y-3">
-      <h2 className="font-serif text-lg font-semibold">{open === "new" ? "Add a book you've read" : "Edit past read"}</h2>
-      <Field label="Title">
+      <h2 className="font-serif text-lg font-semibold">{t(open === "new" ? "Add a book you've read" : "Edit past read")}</h2>
+      <Field label={t("Title")}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
       </Field>
-      <Field label="Author (optional)">
+      <Field label={t("Author (optional)")}>
         <input value={author} onChange={(e) => setAuthor(e.target.value)} className={inputClass} />
       </Field>
       <CoverPicker title={title} author={author} value={cover} onChange={setCover} />
       <div className="flex gap-2">
-        <Field label="Meeting date">
+        <Field label={t("Meeting date")}>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
         </Field>
-        <Field label="Time">
+        <Field label={t("Time")}>
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
         </Field>
       </div>
       <div className="flex gap-2 pt-1">
         <Button variant="secondary" className="flex-1" onClick={close}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button className="flex-1" disabled={!title.trim() || !date} onClick={save}>
-          Save
+          {t("Save")}
         </Button>
       </div>
     </Card>
@@ -93,12 +94,12 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
         action={
           isHost && !open ? (
             <button onClick={() => setOpen("new")} className="text-sm font-medium text-accent">
-              Add
+              {t("Add")}
             </button>
           ) : null
         }
       >
-        Past reads
+        {t("Past reads")}
       </SectionTitle>
 
       {open === "new" && form}
@@ -114,7 +115,8 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{book?.title}</p>
                   <p className="truncate text-sm text-muted">
-                    {book?.author ? `${book.author} · ` : ""}Met {formatDay(r.metAt)}, {formatTime(r.metAt)}
+                    {book?.author ? `${book.author} · ` : ""}
+                    {t("Met {date}, {time}", { date: formatDay(r.metAt), time: formatTime(r.metAt) })}
                   </p>
                 </div>
               </>
@@ -122,7 +124,7 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
             return (
               <Card key={r.id} className="flex items-center gap-3">
                 {isHost ? (
-                  <button onClick={() => startEdit(r)} aria-label={`Edit ${book?.title ?? "past read"}`} className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-70">
+                  <button onClick={() => startEdit(r)} aria-label={book?.title ? t("Edit {title}", { title: book.title }) : t("Edit past read")} className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-70">
                     {details}
                   </button>
                 ) : (
@@ -131,10 +133,10 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
                 {isHost && (
                   <button
                     onClick={() => {
-                      if (confirm(`Remove ${book?.title ?? "this book"} from past reads?`)) mutate((d) => actions.removePastRead(d, club.id, r.id));
+                      if (confirm(t("Remove {title} from past reads?", { title: book?.title ?? t("this book") }))) mutate((d) => actions.removePastRead(d, club.id, r.id));
                     }}
                     className="text-sm text-muted"
-                    aria-label="Remove"
+                    aria-label={t("Remove")}
                   >
                     ✕
                   </button>
@@ -144,9 +146,9 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
           })}
         </div>
       ) : (
-        !open && <Card className="text-center text-sm text-muted">Add books your club read before joining the app.</Card>
+        !open && <Card className="text-center text-sm text-muted">{t("Add books your club read before joining the app.")}</Card>
       )}
-      {isHost && reads.length > 0 && !open && <p className="mt-2 px-1 text-xs text-muted">Tap a book to edit its title, author, cover or date.</p>}
+      {isHost && reads.length > 0 && !open && <p className="mt-2 px-1 text-xs text-muted">{t("Tap a book to edit its title, author, cover or date.")}</p>}
     </>
   );
 }
