@@ -7,7 +7,7 @@ This is the **clickable prototype**: every screen of the host flow works, using 
 ## What you can try
 
 - Start a club and share a one-tap invite link (`/join/<club>`)
-- Vote in a book poll, add books from a live Open Library search, close the poll
+- Vote in a book poll, add books from a live Google Books search (needs `GOOGLE_BOOKS_API_KEY`, see `.env.example`), close the poll
 - Mark reading progress and watch spoiler-gated discussion topics unlock
 - Schedule meetups, RSVP, add to calendar
 - Co-host inbox: discussion questions, reminders, next-book shortlist, recaps; approve, edit or discard

@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { Book, Club, DB, Draft, Meetup, Post, Rsvp, ShelfEntry, Thread } from "./types";
+import type { Book, Club, ClubPick, DB, Draft, Meetup, Post, Rsvp, ShelfEntry, Thread } from "./types";
 import { DB_VERSION, makeSampleDB } from "./sample-data";
 import { questionsFor, recapFor, reminderFor, scheduleFor, shortlistFor } from "./cohost";
+import { bookIdsLike, isFavorite, shelfEntryFor } from "./shelves";
 import { spanLabel } from "./progress";
 import { uid } from "./format";
 import { useAuth } from "./auth";
@@ -213,25 +214,19 @@ export function canDeletePost(club: Club, post: Post, userId: string) {
   return isHostOf(club, userId) || post.userId === userId;
 }
 
+// Whoever added a possible pick can take it back; the host can remove any.
+export function canRemovePick(club: Club, pick: ClubPick, userId: string) {
+  return isHostOf(club, userId) || pick.addedBy === userId;
+}
+
 function clubIn(db: DB, id: string): Club {
   const club = db.clubs.find((c) => c.id === id);
   if (!club) throw new Error(`No club ${id}`);
   return club;
 }
 
-// Reuses a book already in the app with the same title and author, so a cover
-// picked once shows everywhere that book appears.
-function findOrAddBook(db: DB, rawTitle: string, rawAuthor: string, cover: string | undefined, sections: number) {
-  const title = rawTitle.trim();
-  const author = rawAuthor.trim();
-  const known = db.books.find((b) => b.title.toLowerCase() === title.toLowerCase() && b.author.toLowerCase() === author.toLowerCase());
-  if (known) {
-    if (cover) known.cover = cover;
-    return known.id;
-  }
-  const id = uid("b");
-  db.books.push({ id, title, author, cover, sections, sectionLabel: "Chapter" });
-  return id;
+function addBook(db: DB, book: Book) {
+  if (!db.books.some((b) => b.id === book.id)) db.books.push(book);
 }
 
 function addDraft(club: Club, draft: Omit<Draft, "id" | "status" | "createdAt">) {
@@ -289,7 +284,7 @@ export const actions = {
   },
 
   addPollOption(db: DB, clubId: string, pollId: string, book: Book) {
-    if (!db.books.some((b) => b.id === book.id)) db.books.push(book);
+    addBook(db, book);
     const poll = clubIn(db, clubId).polls.find((p) => p.id === pollId);
     if (poll && !poll.options.some((o) => o.bookId === book.id)) poll.options.push({ bookId: book.id, votes: [] });
   },
@@ -313,6 +308,8 @@ export const actions = {
     poll.winnerBookId = winner?.bookId;
     if (!winner) return;
     club.currentBookId = winner.bookId;
+    // Chosen, so no longer just a possibility.
+    club.picks = club.picks?.filter((p) => p.bookId !== winner.bookId);
     for (const m of club.members) m.progress = 0;
     const book = db.books.find((b) => b.id === winner.bookId)!;
     const upcoming = club.meetups.filter((m) => new Date(m.date) > new Date());
@@ -439,38 +436,28 @@ export const actions = {
     if (draft) draft.status = "discarded";
   },
 
-  addPastRead(db: DB, clubId: string, input: { title: string; author: string; metAt: string; cover?: string }) {
+  addPastRead(db: DB, clubId: string, input: { book: Book; metAt: string }) {
     const club = clubIn(db, clubId);
-    const bookId = findOrAddBook(db, input.title, input.author, input.cover, 1);
-    club.pastReads = [...(club.pastReads ?? []), { id: uid("pr"), bookId, metAt: input.metAt }].sort((a, b) => b.metAt.localeCompare(a.metAt));
+    addBook(db, input.book);
+    club.pastReads = [...(club.pastReads ?? []), { id: uid("pr"), bookId: input.book.id, metAt: input.metAt }].sort((a, b) => b.metAt.localeCompare(a.metAt));
   },
 
-  // Fixes a past read: a typo in the title, the wrong author, the cover or the
-  // meeting date. A new title or author points it at that book (found or
-  // added) instead of renaming a book other clubs and shelves may share.
-  updatePastRead(db: DB, clubId: string, pastReadId: string, input: { title: string; author: string; metAt: string; cover?: string }) {
+  // Points a past read at another book, or fixes its meeting date.
+  updatePastRead(db: DB, clubId: string, pastReadId: string, input: { book: Book; metAt: string }) {
     const club = clubIn(db, clubId);
     const read = (club.pastReads ?? []).find((p) => p.id === pastReadId);
     if (!read) return;
-    const title = input.title.trim();
-    const author = input.author.trim();
-    const current = db.books.find((b) => b.id === read.bookId);
-    if (current && current.title.toLowerCase() === title.toLowerCase() && current.author.toLowerCase() === author.toLowerCase()) {
-      current.title = title;
-      current.author = author;
-    } else {
-      read.bookId = findOrAddBook(db, title, author, undefined, 1);
-    }
-    const book = db.books.find((b) => b.id === read.bookId);
-    if (book) book.cover = input.cover;
+    addBook(db, input.book);
+    read.bookId = input.book.id;
     read.metAt = input.metAt;
     club.pastReads = [...(club.pastReads ?? [])].sort((a, b) => b.metAt.localeCompare(a.metAt));
   },
 
   // Sets what the club is reading without running a poll.
-  setCurrentRead(db: DB, clubId: string, input: { title: string; author: string; cover?: string }) {
+  setCurrentRead(db: DB, clubId: string, book: Book) {
     const club = clubIn(db, clubId);
-    club.currentBookId = findOrAddBook(db, input.title, input.author, input.cover, 20);
+    addBook(db, book);
+    club.currentBookId = book.id;
     for (const m of club.members) m.progress = 0;
   },
 
@@ -488,11 +475,6 @@ export const actions = {
     for (const m of club.members) m.progress = 0;
   },
 
-  setBookCover(db: DB, bookId: string, cover?: string) {
-    const book = db.books.find((b) => b.id === bookId);
-    if (book) book.cover = cover;
-  },
-
   removePastRead(db: DB, clubId: string, pastReadId: string) {
     const club = clubIn(db, clubId);
     club.pastReads = (club.pastReads ?? []).filter((p) => p.id !== pastReadId);
@@ -505,11 +487,43 @@ export const actions = {
     db.requested = db.requested.filter((id) => id !== clubId);
   },
 
+  removeFromShelf(db: DB, book: Book) {
+    const entry = shelfEntryFor(db, book);
+    db.shelves[db.meId] = (db.shelves[db.meId] ?? []).filter((e) => e !== entry);
+  },
+
+  toggleFavorite(db: DB, book: Book) {
+    const favorites = db.favorites ?? [];
+    if (isFavorite(db, book)) {
+      const ids = bookIdsLike(db, book);
+      db.favorites = favorites.filter((id) => !ids.has(id));
+      return;
+    }
+    addBook(db, book);
+    db.favorites = [book.id, ...favorites];
+  },
+
+  addPick(db: DB, clubId: string, book: Book) {
+    const club = clubIn(db, clubId);
+    const ids = bookIdsLike(db, book);
+    if (club.picks?.some((p) => ids.has(p.bookId))) return;
+    addBook(db, book);
+    club.picks = [{ bookId: book.id, addedBy: db.meId, at: new Date().toISOString() }, ...(club.picks ?? [])];
+  },
+
+  removePick(db: DB, clubId: string, bookId: string) {
+    const club = clubIn(db, clubId);
+    club.picks = (club.picks ?? []).filter((p) => p.bookId !== bookId || !canRemovePick(club, p, db.meId));
+  },
+
   importShelf(db: DB, entries: { book: Book; shelf: ShelfEntry["shelf"]; rating?: number; addedAt?: string; readAt?: string }[]) {
     const shelf = db.shelves[db.meId] ?? [];
     const now = new Date().toISOString();
     for (const e of entries) {
-      const known = db.books.find((b) => b.id === e.book.id || (e.book.isbn && b.isbn === e.book.isbn));
+      const known =
+        db.books.find((b) => b.id === e.book.id || (e.book.isbn && b.isbn === e.book.isbn)) ??
+        // Without an ISBN, title and author keep a second import from adding it twice.
+        (e.book.isbn ? undefined : db.books.find((b) => b.title.toLowerCase() === e.book.title.toLowerCase() && b.author.toLowerCase() === e.book.author.toLowerCase()));
       const bookId = known?.id ?? e.book.id;
       if (!known) db.books.push(e.book);
       const existing = shelf.find((s) => s.bookId === bookId);

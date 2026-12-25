@@ -2,28 +2,17 @@
 //
 // The screens keep working on the same in-memory DB shape as the local
 // prototype. After each change, `saveChanges` compares the DB before and after
-// and writes only what changed: books, club rows, member rows, and your shelves.
+// and writes only what changed: new books, club rows, member rows, and your shelves.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Book, Club, DB, JoinRequest, Membership, ShelfEntry, User } from "./types";
 import { DB_VERSION } from "./sample-data";
+import { importBooks, IMPORT_BATCH } from "./api/books";
 import { validRating } from "./books";
+import { BOOK_COLUMNS, BOOK_DETAIL_COLUMNS, bookFromDetailRow, bookFromRow, type BookDetailRow, type BookRow } from "./book-rows";
 
 // Parts of a club stored together as JSON in clubs.content for now.
 // (Join requests have their own table, so only hosts can see them.)
-type ClubContent = Pick<Club, "polls" | "meetups" | "threads" | "drafts" | "announcements" | "pastReads">;
-
-type BookRow = {
-  id: string;
-  title: string;
-  author: string;
-  isbn: string | null;
-  cover_id: number | null;
-  cover: string | null;
-  pages: number | null;
-  sections: number;
-  section_label: string;
-  blurb: string | null;
-};
+type ClubContent = Pick<Club, "polls" | "meetups" | "threads" | "drafts" | "announcements" | "pastReads" | "picks">;
 
 type ClubRow = {
   id: string;
@@ -33,7 +22,7 @@ type ClubRow = {
   cadence: string;
   open_to_members: boolean;
   size_cap: number;
-  current_book_id: string | null;
+  current_book_id: number | string | null;
   content: Partial<ClubContent>;
 };
 
@@ -43,7 +32,7 @@ type JoinRequestRow = { club_id: string; user_id: string; note: string; status: 
 
 type ShelfRow = {
   user_id: string;
-  book_id: string;
+  book_id: number | string;
   shelf: ShelfEntry["shelf"];
   rating: number | null;
   added_at: string;
@@ -87,34 +76,8 @@ export function savePrefs(db: DB) {
   } catch {}
 }
 
-const bookFromRow = (r: BookRow): Book => ({
-  id: r.id,
-  title: r.title,
-  author: r.author,
-  isbn: r.isbn ?? undefined,
-  coverId: r.cover_id ?? undefined,
-  cover: r.cover ?? undefined,
-  pages: r.pages ?? undefined,
-  sections: r.sections,
-  sectionLabel: r.section_label === "Part" ? "Part" : "Chapter",
-  blurb: r.blurb ?? undefined,
-});
-
-const bookToRow = (b: Book): BookRow => ({
-  id: b.id,
-  title: b.title,
-  author: b.author,
-  isbn: b.isbn ?? null,
-  cover_id: b.coverId ?? null,
-  cover: b.cover ?? null,
-  pages: b.pages ? Math.round(b.pages) : null,
-  sections: b.sections,
-  section_label: b.sectionLabel,
-  blurb: b.blurb ?? null,
-});
-
 const shelfFromRow = (r: ShelfRow): ShelfEntry => ({
-  bookId: r.book_id,
+  bookId: String(r.book_id),
   shelf: r.shelf,
   rating: r.rating == null ? undefined : Number(r.rating),
   addedAt: r.added_at,
@@ -135,6 +98,7 @@ function bookIdsIn(club: Club): string[] {
   return [
     club.currentBookId,
     ...(club.pastReads ?? []).map((p) => p.bookId),
+    ...(club.picks ?? []).map((p) => p.bookId),
     ...club.polls.flatMap((p) => [p.winnerBookId, ...p.options.map((o) => o.bookId)]),
     ...club.drafts.flatMap((d) => d.bookIds ?? []),
     ...club.threads.map((t) => t.bookId),
@@ -169,7 +133,7 @@ function clubFromRow(r: ClubRow, members: Membership[]): Club {
     cadence: r.cadence,
     openToMembers: r.open_to_members,
     sizeCap: r.size_cap,
-    currentBookId: r.current_book_id ?? undefined,
+    currentBookId: r.current_book_id == null ? undefined : String(r.current_book_id),
     members,
     polls: c.polls ?? [],
     meetups: c.meetups ?? [],
@@ -178,6 +142,7 @@ function clubFromRow(r: ClubRow, members: Membership[]): Club {
     announcements: c.announcements ?? [],
     joinRequests: [],
     pastReads: c.pastReads ?? [],
+    picks: c.picks ?? [],
   };
 }
 
@@ -189,6 +154,7 @@ function clubToRow(club: Club): ClubRow {
     drafts: club.drafts,
     announcements: club.announcements,
     pastReads: club.pastReads ?? [],
+    picks: club.picks ?? [],
   };
   return {
     id: club.id,
@@ -237,14 +203,17 @@ export async function loadRemote(supabase: SupabaseClient, userId: string): Prom
   const incoming = (requestRows ?? []).filter((r) => r.status === "pending" && r.user_id !== userId && hostOf.has(r.club_id));
 
   const ids = Array.from(new Set([userId, ...memberRows.map((m) => m.user_id), ...incoming.map((r) => r.user_id)]));
-  const [profilesRes, shelfRows] = await Promise.all([
+  const [profilesRes, shelfRows, favoritesRes] = await Promise.all([
     // "*" so this keeps working before 0007_avatars.sql adds avatar_url.
     supabase.from("profiles").select("*").in("id", ids),
     // Your shelves, plus clubmates' (the co-host's shortlist reads their want-to-read).
     fetchAll<ShelfRow>((from, to) =>
       supabase.from("shelf_entries").select("user_id, book_id, shelf, rating, added_at, read_at").in("user_id", ids).order("added_at", { ascending: false }).order("book_id").range(from, to),
     ),
+    supabase.from("favorites").select("book_id").order("created_at", { ascending: false }),
   ]);
+  // Before 0012_favorites.sql runs the table is missing: no favorites yet.
+  const favorites = favoritesRes.error ? [] : ((favoritesRes.data ?? []) as { book_id: number }[]).map((f) => String(f.book_id));
   if (profilesRes.error) throw profilesRes.error;
 
   const users = new Map<string, User>();
@@ -278,10 +247,10 @@ export async function loadRemote(supabase: SupabaseClient, userId: string): Prom
 
   // Only the books something here points at. The catalogue grows with every
   // Goodreads import, so loading all of it would get slow.
-  const wanted = new Set([...clubs.flatMap(bookIdsIn), ...shelfRows.map((r) => r.book_id), ...legacy.map((s) => s.bookId)]);
+  const wanted = new Set([...clubs.flatMap(bookIdsIn), ...favorites, ...shelfRows.map((r) => String(r.book_id)), ...legacy.map((s) => s.bookId)].filter(isStoredId));
   const books: Book[] = [];
   for (const part of chunks(Array.from(wanted), 150)) {
-    const res = await supabase.from("books").select("id, title, author, isbn, cover_id, cover, pages, sections, section_label, blurb").in("id", part);
+    const res = await supabase.from("books").select(BOOK_COLUMNS).in("id", part);
     if (res.error) throw res.error;
     books.push(...((res.data ?? []) as BookRow[]).map(bookFromRow));
   }
@@ -303,6 +272,7 @@ export async function loadRemote(supabase: SupabaseClient, userId: string): Prom
     requested: requestRows ? mine("pending") : prefs.requested,
     declined: requestRows ? mine("declined") : [],
     shelves,
+    favorites,
     users: Array.from(users.values()),
     books,
     clubs,
@@ -317,17 +287,57 @@ async function check<T extends { error: { message: string } | null }>(p: Promise
   return res;
 }
 
+// Supabase numbers books itself, but the app adds them to the screen before
+// they're saved, under a temporary id (like "gr-123"). This remembers which
+// number each one got, until the next page load.
+const storedIds = new Map<string, string>();
+const isStoredId = (id: string) => /^\d+$/.test(id);
+export const storedBookId = (id: string) => storedIds.get(id) ?? id;
+
+// One book with its description and publisher, or undefined if there's no such book.
+export async function loadBook(supabase: SupabaseClient, id: string): Promise<Book | undefined> {
+  const { data } = await check(supabase.from("books").select(BOOK_DETAIL_COLUMNS).eq("id", id).maybeSingle<BookDetailRow>());
+  return data ? bookFromDetailRow(data) : undefined;
+}
+
+function withStoredIds(db: DB): DB {
+  if (!storedIds.size) return db;
+  const real = storedBookId;
+  const maybe = (id: string | undefined) => id && real(id);
+  const once = <T,>(list: T[], key: (item: T) => string) => Array.from(new Map(list.map((item) => [key(item), item])).values());
+  return {
+    ...db,
+    books: once(db.books.map((b) => ({ ...b, id: real(b.id) })), (b) => b.id),
+    shelves: { ...db.shelves, [db.meId]: once((db.shelves[db.meId] ?? []).map((s) => ({ ...s, bookId: real(s.bookId) })), (s) => s.bookId) },
+    favorites: Array.from(new Set((db.favorites ?? []).map(real))),
+    clubs: db.clubs.map((c) => ({
+      ...c,
+      currentBookId: maybe(c.currentBookId),
+      pastReads: c.pastReads?.map((p) => ({ ...p, bookId: real(p.bookId) })),
+      picks: c.picks?.map((p) => ({ ...p, bookId: real(p.bookId) })),
+      polls: c.polls.map((p) => ({ ...p, winnerBookId: maybe(p.winnerBookId), options: p.options.map((o) => ({ ...o, bookId: real(o.bookId) })) })),
+      drafts: c.drafts.map((d) => ({ ...d, bookIds: d.bookIds?.map(real) })),
+      threads: c.threads.map((t) => ({ ...t, bookId: maybe(t.bookId) })),
+    })),
+  };
+}
+
+// Finds or adds books that only have a temporary id, and notes their numbers.
+// The server does the writing: nobody can change the shared catalogue directly.
+async function storeNewBooks(books: Book[]) {
+  for (const part of chunks(books, IMPORT_BATCH)) {
+    const ids = await importBooks(part);
+    part.forEach((b, i) => storedIds.set(b.id, ids[i]));
+  }
+}
+
 // Writes the difference between two versions of the DB to Supabase.
-export async function saveChanges(supabase: SupabaseClient, prev: DB, next: DB) {
+export async function saveChanges(supabase: SupabaseClient, prevDb: DB, nextDb: DB) {
   // 1. Books first, since clubs point at them.
-  // Only books something points at are loaded, so a "new" book may already be
-  // in the shared catalogue (say, someone else imported it from Goodreads):
-  // add it without overwriting the cover they picked.
-  const prevBooks = new Map(prev.books.map((b) => [b.id, b]));
-  const newBooks = next.books.filter((b) => !prevBooks.has(b.id));
-  const changedBooks = next.books.filter((b) => prevBooks.has(b.id) && !same(prevBooks.get(b.id), b));
-  for (const part of chunks(newBooks, 500)) await check(supabase.from("books").upsert(part.map(bookToRow), { ignoreDuplicates: true }));
-  for (const part of chunks(changedBooks, 500)) await check(supabase.from("books").upsert(part.map(bookToRow)));
+  const unsaved = nextDb.books.filter((b) => !isStoredId(b.id) && !storedIds.has(b.id));
+  if (unsaved.length) await storeNewBooks(unsaved);
+  const prev = withStoredIds(prevDb);
+  const next = withStoredIds(nextDb);
 
   // Your shelves. Other people's are read-only here.
   const prevShelf = new Map((prev.shelves[prev.meId] ?? []).map((s) => [s.bookId, s]));
@@ -341,6 +351,15 @@ export async function saveChanges(supabase: SupabaseClient, prev: DB, next: DB) 
   for (const part of chunks(removed, 150)) {
     await check(supabase.from("shelf_entries").delete().eq("user_id", next.meId).in("book_id", part));
   }
+
+  const hadFavorites = new Set(prev.favorites ?? []);
+  const hasFavorites = new Set(next.favorites ?? []);
+  const hearted = Array.from(hasFavorites).filter((id) => !hadFavorites.has(id));
+  const unhearted = Array.from(hadFavorites).filter((id) => !hasFavorites.has(id));
+  if (hearted.length) {
+    await check(supabase.from("favorites").upsert(hearted.map((id) => ({ user_id: next.meId, book_id: id })), { onConflict: "user_id,book_id", ignoreDuplicates: true }));
+  }
+  if (unhearted.length) await check(supabase.from("favorites").delete().eq("user_id", next.meId).in("book_id", unhearted));
 
   // 2. Clubs: deleted, new, changed.
   const prevClubs = new Map(prev.clubs.map((c) => [c.id, c]));

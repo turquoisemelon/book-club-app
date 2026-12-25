@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
-import type { Club, PastRead } from "@/lib/types";
-import { CoverPicker } from "./cover-picker";
+import type { Book, Club, PastRead } from "@/lib/types";
+import { BookSearch } from "./book-search";
 import { BookCover, Button, Card, Field, SectionTitle, inputClass } from "./ui";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -20,37 +20,33 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
   const { t, formatDay, formatTime } = useI18n();
   // "new" while adding a book, a past read's id while editing it.
   const [open, setOpen] = useState<string>();
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
+  const [chosen, setChosen] = useState<Book>();
+  const [searching, setSearching] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("20:00");
-  const [cover, setCover] = useState<string>();
   const reads = club.pastReads ?? [];
 
   if (!isHost && reads.length === 0) return null;
 
   const close = () => {
     setOpen(undefined);
-    setTitle("");
-    setAuthor("");
+    setChosen(undefined);
+    setSearching(false);
     setDate("");
     setTime("20:00");
-    setCover(undefined);
   };
 
   const startEdit = (r: PastRead) => {
-    const book = db.books.find((b) => b.id === r.bookId);
     const parts = localParts(r.metAt);
-    setTitle(book?.title ?? "");
-    setAuthor(book?.author ?? "");
-    setCover(book?.cover);
+    setChosen(db.books.find((b) => b.id === r.bookId));
     setDate(parts.date);
     setTime(parts.time);
     setOpen(r.id);
   };
 
   const save = () => {
-    const input = { title, author, cover, metAt: new Date(`${date}T${time || "00:00"}`).toISOString() };
+    if (!chosen) return;
+    const input = { book: chosen, metAt: new Date(`${date}T${time || "00:00"}`).toISOString() };
     const id = open;
     mutate((d) => {
       if (id === "new") actions.addPastRead(d, club.id, input);
@@ -62,13 +58,20 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
   const form = (
     <Card className="mb-3 space-y-3">
       <h2 className="font-serif text-lg font-semibold">{t(open === "new" ? "Add a book you've read" : "Edit past read")}</h2>
-      <Field label={t("Title")}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
-      </Field>
-      <Field label={t("Author (optional)")}>
-        <input value={author} onChange={(e) => setAuthor(e.target.value)} className={inputClass} />
-      </Field>
-      <CoverPicker title={title} author={author} value={cover} onChange={setCover} />
+      <div className="flex items-center gap-3">
+        {chosen && (
+          <>
+            <BookCover book={chosen} width={48} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{chosen.title}</p>
+              <p className="truncate text-sm text-muted">{chosen.author}</p>
+            </div>
+          </>
+        )}
+        <Button size="sm" variant="secondary" onClick={() => setSearching(true)}>
+          {t(chosen ? "Change book" : "Choose a book")}
+        </Button>
+      </div>
       <div className="flex gap-2">
         <Field label={t("Meeting date")}>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
@@ -81,7 +84,7 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
         <Button variant="secondary" className="flex-1" onClick={close}>
           {t("Cancel")}
         </Button>
-        <Button className="flex-1" disabled={!title.trim() || !date} onClick={save}>
+        <Button className="flex-1" disabled={!chosen || !date} onClick={save}>
           {t("Save")}
         </Button>
       </div>
@@ -93,7 +96,13 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
       <SectionTitle
         action={
           isHost && !open ? (
-            <button onClick={() => setOpen("new")} className="text-sm font-medium text-accent">
+            <button
+              onClick={() => {
+                setOpen("new");
+                setSearching(true);
+              }}
+              className="text-sm font-medium text-accent"
+            >
               {t("Add")}
             </button>
           ) : null
@@ -103,6 +112,15 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
       </SectionTitle>
 
       {open === "new" && form}
+      {searching && (
+        <BookSearch
+          onClose={() => setSearching(false)}
+          onPick={(book) => {
+            setChosen(book);
+            setSearching(false);
+          }}
+        />
+      )}
 
       {reads.length > 0 ? (
         <div className="space-y-3">
@@ -148,7 +166,7 @@ export function PastReads({ club, isHost }: { club: Club; isHost: boolean }) {
       ) : (
         !open && <Card className="text-center text-sm text-muted">{t("Add books your club read before joining the app.")}</Card>
       )}
-      {isHost && reads.length > 0 && !open && <p className="mt-2 px-1 text-xs text-muted">{t("Tap a book to edit its title, author, cover or date.")}</p>}
+      {isHost && reads.length > 0 && !open && <p className="mt-2 px-1 text-xs text-muted">{t("Tap a past read to change its book or date.")}</p>}
     </>
   );
 }
