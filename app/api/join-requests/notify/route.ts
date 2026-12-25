@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { supabaseEnabled, supabaseUrl } from "@/lib/supabase/config";
+import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { supabaseEnabled } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 // Join request emails. The app calls this right after:
@@ -18,7 +18,6 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 //   RESEND_API_KEY        from resend.com, after verifying chapterclub.app
 //   NOTIFY_EMAIL_FROM     optional, defaults to Chapter Club <hello@chapterclub.app>
 
-const secretKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 const resendKey = process.env.RESEND_API_KEY ?? "";
 const from = process.env.NOTIFY_EMAIL_FROM || "Chapter Club <hello@chapterclub.app>";
 
@@ -59,7 +58,9 @@ async function send(to: string, subject: string, text: string, html: string) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!supabaseEnabled || !secretKey || !resendKey) return NextResponse.json({ sent: 0, skipped: "not set up" });
+  // The secret key can see email addresses, so only use it once we know who's asking.
+  const admin = createSupabaseAdmin();
+  if (!supabaseEnabled || !admin || !resendKey) return NextResponse.json({ sent: 0, skipped: "not set up" });
 
   const body = (await request.json().catch(() => null)) as { clubId?: unknown; userId?: unknown } | null;
   const clubId = typeof body?.clubId === "string" ? body.clubId : "";
@@ -71,8 +72,6 @@ export async function POST(request: NextRequest) {
   const callerId = userData.user?.id;
   if (!callerId) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  // From here on, read with the secret key: it can see email addresses.
-  const admin = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const requesterId = userId || callerId;
 
   const [clubRes, hostsRes, reqRes] = await Promise.all([

@@ -1,3 +1,4 @@
+import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const BUCKET = "book-covers";
@@ -9,8 +10,8 @@ function isPlaceholder(type: string, bytes: Uint8Array) {
 }
 
 // Copies one Google Books image into Supabase Storage and returns its public
-// address, or null when Google has no such image.
-export async function saveCover(supabase: SupabaseClient, link: string | undefined, googleId: string, name: "thumbnail" | "cover"): Promise<string | null> {
+// address, or null when Google has no such image. Needs the admin client.
+export async function saveCover(admin: SupabaseClient, link: string | undefined, googleId: string, name: "thumbnail" | "cover"): Promise<string | null> {
   if (!link) return null;
   const res = await fetch(link, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`Google cover image returned ${res.status}`);
@@ -19,9 +20,8 @@ export async function saveCover(supabase: SupabaseClient, link: string | undefin
   if (!/^image\/(jpeg|png)$/.test(type) || isPlaceholder(type, bytes)) return null;
 
   const path = `google/${googleId}/${name}`;
-  const bucket = supabase.storage.from(BUCKET);
-  const { error } = await bucket.upload(path, bytes, { contentType: type, cacheControl: "31536000" });
-  // Already there: someone added this book before.
-  if (error && !/already exists/i.test(error.message)) throw new Error(`Saving the ${name} failed: ${error.message}`);
+  const bucket = admin.storage.from(BUCKET);
+  const { error } = await bucket.upload(path, bytes, { contentType: type, cacheControl: "31536000", upsert: true });
+  if (error) throw new Error(`Saving the ${name} failed: ${error.message}`);
   return bucket.getPublicUrl(path).data.publicUrl;
 }

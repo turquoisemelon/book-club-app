@@ -2,12 +2,13 @@
 //
 // The screens keep working on the same in-memory DB shape as the local
 // prototype. After each change, `saveChanges` compares the DB before and after
-// and writes only what changed: books, club rows, member rows, and your shelves.
+// and writes only what changed: new books, club rows, member rows, and your shelves.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Book, Club, DB, JoinRequest, Membership, ShelfEntry, User } from "./types";
 import { DB_VERSION } from "./sample-data";
+import { importBooks, IMPORT_BATCH } from "./api/books";
 import { validRating } from "./books";
-import { BOOK_COLUMNS, BOOK_DETAIL_COLUMNS, bookFromDetailRow, bookFromRow, bookToRow, type BookDetailRow, type BookRow } from "./book-rows";
+import { BOOK_COLUMNS, BOOK_DETAIL_COLUMNS, bookFromDetailRow, bookFromRow, type BookDetailRow, type BookRow } from "./book-rows";
 
 // Parts of a club stored together as JSON in clubs.content for now.
 // (Join requests have their own table, so only hosts can see them.)
@@ -322,36 +323,11 @@ function withStoredIds(db: DB): DB {
 }
 
 // Finds or adds books that only have a temporary id, and notes their numbers.
-async function storeNewBooks(supabase: SupabaseClient, books: Book[]) {
-  // Already in the shared catalogue (say, someone else imported it): use that
-  // one, without overwriting the cover they picked.
-  const isbns = books.map((b) => b.isbn).filter((i): i is string => Boolean(i));
-  const byIsbn = new Map<string, string>();
-  for (const column of ["isbn13", "isbn10"] as const) {
-    const wanted = isbns.filter((i) => i.length === (column === "isbn13" ? 13 : 10));
-    for (const part of chunks(wanted, 150)) {
-      const { data } = await check(supabase.from("books").select(`id, isbn:${column}`).in(column, part).order("id", { ascending: false }));
-      for (const r of (data ?? []) as unknown as { id: number; isbn: string }[]) byIsbn.set(r.isbn, String(r.id));
-    }
-  }
-  const missing: Book[] = [];
-  for (const b of books) {
-    const id = b.isbn && byIsbn.get(b.isbn);
-    if (id) storedIds.set(b.id, id);
-    else missing.push(b);
-  }
-
-  // Match the new rows by content rather than relying on the order they come back in.
-  const keyOf = (b: { title: string; author: string; isbn13: string | null; isbn10: string | null }) => JSON.stringify([b.title, b.author, b.isbn13, b.isbn10]);
-  for (const part of chunks(missing, 500)) {
-    const { data } = await check(supabase.from("books").insert(part.map(bookToRow)).select("id, title, author, isbn13, isbn10"));
-    const added = new Map<string, string[]>();
-    for (const r of (data ?? []) as Pick<BookRow, "id" | "title" | "author" | "isbn13" | "isbn10">[]) added.set(keyOf(r), [...(added.get(keyOf(r)) ?? []), String(r.id)]);
-    for (const b of part) {
-      const id = added.get(keyOf(bookToRow(b)))?.pop();
-      if (!id) throw new Error(`"${b.title}" wasn't saved`);
-      storedIds.set(b.id, id);
-    }
+// The server does the writing: nobody can change the shared catalogue directly.
+async function storeNewBooks(books: Book[]) {
+  for (const part of chunks(books, IMPORT_BATCH)) {
+    const ids = await importBooks(part);
+    part.forEach((b, i) => storedIds.set(b.id, ids[i]));
   }
 }
 
@@ -359,16 +335,9 @@ async function storeNewBooks(supabase: SupabaseClient, books: Book[]) {
 export async function saveChanges(supabase: SupabaseClient, prevDb: DB, nextDb: DB) {
   // 1. Books first, since clubs point at them.
   const unsaved = nextDb.books.filter((b) => !isStoredId(b.id) && !storedIds.has(b.id));
-  if (unsaved.length) await storeNewBooks(supabase, unsaved);
+  if (unsaved.length) await storeNewBooks(unsaved);
   const prev = withStoredIds(prevDb);
   const next = withStoredIds(nextDb);
-
-  const prevBooks = new Map(prev.books.map((b) => [b.id, b]));
-  for (const b of next.books) {
-    const before = prevBooks.get(b.id);
-    if (!before || same(before, b)) continue;
-    await check(supabase.from("books").update({ title: b.title, author: b.author, thumbnail: b.thumbnail ?? null, cover: b.cover ?? null }).eq("id", b.id));
-  }
 
   // Your shelves. Other people's are read-only here.
   const prevShelf = new Map((prev.shelves[prev.meId] ?? []).map((s) => [s.bookId, s]));

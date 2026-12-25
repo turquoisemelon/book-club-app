@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { saveCover } from "@/lib/api/cover-storage";
 import { getGoogleBook, searchGoogleBooks } from "@/lib/api/google-books";
 import { BOOK_COLUMNS, bookFromRow, type BookRow } from "@/lib/book-rows";
+import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -19,7 +20,8 @@ export async function GET(request: NextRequest) {
 
 // Adds a Google Books book to the shared catalogue: POST { googleId }.
 // Copies its images into our storage and returns the saved book. A book that's
-// already there is returned as it is, keeping any cover someone picked.
+// already there is returned as it is. Writes use the secret key, since people
+// can't change the catalogue themselves; everything saved comes from Google.
 export async function POST(request: NextRequest) {
   if (!supabaseEnabled) return NextResponse.json({ error: "Accounts are off" }, { status: 404 });
   const body = (await request.json().catch(() => null)) as { googleId?: unknown } | null;
@@ -36,16 +38,22 @@ export async function POST(request: NextRequest) {
     if (existing.error) throw new Error(existing.error.message);
     if (existing.data) return NextResponse.json(bookFromRow(existing.data));
 
+    const admin = createSupabaseAdmin();
+    if (!admin) {
+      console.error("Adding a book failed: SUPABASE_SECRET_KEY is not set");
+      return NextResponse.json({ error: "Adding books isn't set up" }, { status: 503 });
+    }
+
     const { row, thumbnailLink, coverLink } = await getGoogleBook(googleId);
     // A missing image shouldn't stop someone adding the book.
     const image = (link: string | undefined, name: "thumbnail" | "cover") =>
-      saveCover(supabase, link, googleId, name).catch((e: Error) => {
+      saveCover(admin, link, googleId, name).catch((e: Error) => {
         console.error("Cover not saved:", e.message);
         return null;
       });
     const [thumbnail, cover] = await Promise.all([image(thumbnailLink, "thumbnail"), image(coverLink, "cover")]);
 
-    const saved = await supabase
+    const saved = await admin
       .from("books")
       .insert({ ...row, google_id: googleId, thumbnail, cover })
       .select(BOOK_COLUMNS)

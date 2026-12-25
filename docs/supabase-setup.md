@@ -29,6 +29,7 @@ Run each file in [`supabase/migrations`](../supabase/migrations) once, in number
 | [`0010_google_books.sql`](../supabase/migrations/0010_google_books.sql) | **Deletes all books and shelves**, then recreates the books table for Google Books. Run it once only, together with the app update that uses it |
 | [`0011_book_covers_storage.sql`](../supabase/migrations/0011_book_covers_storage.sql) | Storage for book cover images |
 | [`0012_favorites.sql`](../supabase/migrations/0012_favorites.sql) | Favorite books (the heart on a book's page) |
+| [`0013_lock_books.sql`](../supabase/migrations/0013_lock_books.sql) | Only the app's server can add books and covers. Run it after `SUPABASE_SECRET_KEY` is set (section 4) and the app update that uses it is live |
 
 When a new file appears here in a later update, run just that one. Running a file twice does no harm, except `0010`, which would delete everyone's books again.
 
@@ -42,7 +43,7 @@ When a new file appears here in a later update, run just that one. Running a fil
    - `http://localhost:3000/**` (only needed for running it on a laptop)
 4. Save.
 
-## 4. Copy the two keys into Vercel
+## 4. Copy the keys into Vercel
 
 1. In Supabase, click **Connect** at the top of the project (or **Project Settings → API Keys**). Copy:
    - the **Project URL** (looks like `https://abcd1234.supabase.co`)
@@ -50,9 +51,11 @@ When a new file appears here in a later update, run just that one. Running a fil
 2. In Vercel, open the book-club-app project → **Settings → Environment Variables** and add both, as type **Config** (not Secret), for Production, Preview and Development. Vercel warns that `NEXT_PUBLIC_` values are visible in the browser; that's expected for these two.
    - `NEXT_PUBLIC_SUPABASE_URL` = the Project URL
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the publishable key
-3. **Redeploy**: Deployments → the latest one → ⋯ → Redeploy. The keys only take effect in a new build.
+3. Add the **secret key** too (same Supabase page, starts with `sb_secret_`; older projects call it `service_role`), as type **Secret**. The server needs it to add books and covers.
+   - `SUPABASE_SECRET_KEY` = the secret key
+4. **Redeploy**: Deployments → the latest one → ⋯ → Redeploy. The keys only take effect in a new build.
 
-Never paste the **secret** key (`sb_secret_…`, or `service_role`) anywhere in the app or in chat.
+Never paste the **secret** key (`sb_secret_…`, or `service_role`) in the code, in chat, or in a setting whose name starts with `NEXT_PUBLIC_`. It skips all the privacy rules.
 
 ## 5. Try it
 

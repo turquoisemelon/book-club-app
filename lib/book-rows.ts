@@ -38,14 +38,3 @@ export const bookFromDetailRow = (r: BookDetailRow): Book => ({
   publisher: r.publisher ?? undefined,
   description: r.description ?? undefined,
 });
-
-export const bookToRow = (b: Book): Omit<BookRow, "id"> => ({
-  google_id: b.googleId ?? null,
-  title: b.title,
-  author: b.author,
-  isbn13: b.isbn?.length === 13 ? b.isbn : null,
-  isbn10: b.isbn?.length === 10 ? b.isbn : null,
-  page_count: b.pages ? Math.round(b.pages) : null,
-  thumbnail: b.thumbnail ?? null,
-  cover: b.cover ?? null,
-});

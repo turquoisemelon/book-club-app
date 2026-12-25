@@ -21,3 +21,17 @@ export async function storeBook(book: Book, synced: boolean): Promise<Book> {
   if (!res.ok) throw new Error(`Adding the book returned ${res.status}`);
   return (await res.json()) as Book;
 }
+
+// The most books one import request may carry.
+export const IMPORT_BATCH = 500;
+
+// Finds or adds imported books in the shared catalogue; returns their ids in the same order.
+export async function importBooks(books: Book[]): Promise<string[]> {
+  const res = await fetch("/api/books/import", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ books: books.map(({ title, author, isbn, pages }) => ({ title, author, isbn, pages })) }),
+  });
+  if (!res.ok) throw new Error(`Adding the books returned ${res.status}`);
+  return ((await res.json()) as { ids: string[] }).ids;
+}
