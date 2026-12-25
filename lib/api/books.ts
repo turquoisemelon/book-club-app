@@ -1,4 +1,4 @@
-import type { Book, CoverOption } from "@/lib/types";
+import type { Book } from "@/lib/types";
 
 // Browser side of book search. Goes through our own /api/books route, which
 // asks Google Books.
@@ -20,16 +20,4 @@ export async function storeBook(book: Book, synced: boolean): Promise<Book> {
   });
   if (!res.ok) throw new Error(`Adding the book returned ${res.status}`);
   return (await res.json()) as Book;
-}
-
-// Every distinct cover found for a title and (optional) author.
-export async function searchCovers(title: string, author: string, signal?: AbortSignal): Promise<CoverOption[]> {
-  const a = author.trim();
-  const books = await searchBooks(`intitle:${title.trim()}${a ? ` inauthor:${a}` : ""}`, signal);
-  const seen = new Set<string>();
-  return books.flatMap((b) => {
-    if (!b.thumbnail || seen.has(b.thumbnail)) return [];
-    seen.add(b.thumbnail);
-    return [{ url: b.thumbnail, title: b.title, author: b.author, source: "Google Books" as const }];
-  });
 }

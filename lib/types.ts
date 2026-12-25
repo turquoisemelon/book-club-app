@@ -16,10 +16,10 @@ export type Book = {
   coverId?: number;
   // Google Books volume id, for books found through search.
   googleId?: string;
-  // The book's cover: Google's image, or one the host picked (an image URL, or
-  // a small uploaded photo stored as a data: URL). Wins over coverId/isbn.
+  // The book's cover image. Wins over coverId/isbn. Older books may have one a
+  // host picked, including uploaded photos stored as data: URLs.
   cover?: string;
-  // Small version of `cover`. Unset when the host picked their own.
+  // Small version of `cover`. Unset when a host picked the cover.
   thumbnail?: string;
   // Only loaded for the book page.
   publisher?: string;
@@ -29,14 +29,6 @@ export type Book = {
   sections: number;
   sectionLabel: "Chapter" | "Part";
   blurb?: string;
-};
-
-// A cover found online that the host can pick.
-export type CoverOption = {
-  url: string;
-  title: string;
-  author?: string;
-  source: "Google Books";
 };
 
 export type Membership = {

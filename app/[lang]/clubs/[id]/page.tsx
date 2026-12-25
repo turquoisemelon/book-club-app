@@ -10,8 +10,7 @@ import { PastReads } from "@/components/past-reads";
 import { PopularInClub } from "@/components/popular-in-club";
 import { DeleteClub } from "@/components/delete-club";
 import { ClubDetails } from "@/components/club-details";
-import { CoverSheet } from "@/components/cover-picker";
-import { CurrentReadForm } from "@/components/current-read-form";
+import { BookSearch } from "@/components/book-search";
 import { FinishRead } from "@/components/finish-read";
 import { JoinRequests } from "@/components/join-requests";
 import { AiLabel, Avatar, BookCover, Button, ButtonLink, Card, SectionTitle, SparkleIcon, Toggle, TopBar } from "@/components/ui";
@@ -23,7 +22,6 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
   const { mutate } = useStore();
   const { t, timeAgo } = useI18n();
   const [settingBook, setSettingBook] = useState(false);
-  const [editingCover, setEditingCover] = useState(false);
   const [finishing, setFinishing] = useState(false);
   if (!club) return null;
 
@@ -80,13 +78,7 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
             {book ? (
               <Card>
                 <div className="flex gap-4">
-                  {isHost ? (
-                    <button onClick={() => setEditingCover(true)} aria-label={t("Change cover of {title}", { title: book.title })} className="shrink-0 active:opacity-70">
-                      <BookCover book={book} width={84} />
-                    </button>
-                  ) : (
-                    <BookCover book={book} width={84} />
-                  )}
+                  <BookCover book={book} width={84} />
                   <div className="min-w-0">
                     <h3 className="font-serif text-xl font-semibold leading-tight">
                       <Link href={`/books/${encodeURIComponent(book.id)}`} className="hover:text-accent">
@@ -97,9 +89,6 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                     {book.blurb && <p className="mt-2 text-sm leading-snug">{book.blurb}</p>}
                     {isHost && !finishing && (
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                        <button onClick={() => setEditingCover(true)} className="text-sm font-medium text-accent">
-                          {t("Change cover")}
-                        </button>
                         <button onClick={() => setFinishing(true)} className="text-sm font-medium text-accent">
                           {t("Finish this book")}
                         </button>
@@ -115,8 +104,6 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                   </div>
                 )}
               </Card>
-            ) : settingBook ? (
-              <CurrentReadForm clubId={id} onDone={() => setSettingBook(false)} />
             ) : (
               <Card className="text-center">
                 <p className="text-sm text-muted">{t("No book yet.")}</p>
@@ -132,13 +119,12 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                 )}
               </Card>
             )}
-            {book && editingCover && (
-              <CoverSheet
-                book={book}
-                onClose={() => setEditingCover(false)}
-                onSave={(cover) => {
-                  mutate((d) => actions.setBookCover(d, book.id, cover));
-                  setEditingCover(false);
+            {settingBook && (
+              <BookSearch
+                onClose={() => setSettingBook(false)}
+                onPick={(picked) => {
+                  mutate((d) => actions.setCurrentRead(d, id, picked));
+                  setSettingBook(false);
                 }}
               />
             )}
