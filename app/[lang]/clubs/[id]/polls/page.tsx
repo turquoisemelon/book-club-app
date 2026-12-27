@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { actions, useClub, useStore } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { BookSearch } from "@/components/book-search";
+import { PossiblePicks } from "@/components/possible-picks";
 import { AvatarStack, BookCover, Button, Card, Pill, SectionTitle, SparkleIcon, Page, TopBar, cx } from "@/components/ui";
 
 export default function Polls({ params }: { params: Promise<{ id: string }> }) {
@@ -111,6 +112,8 @@ export default function Polls({ params }: { params: Promise<{ id: string }> }) {
             )}
           </Card>
         )}
+
+        <PossiblePicks club={club} isHost={isHost} />
 
         {past.length > 0 && (
           <>

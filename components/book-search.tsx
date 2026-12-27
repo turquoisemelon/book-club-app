@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { searchOpenLibrary } from "@/lib/api/open-library";
+import { searchBooks, storeBook } from "@/lib/api/books";
+import { useStore } from "@/lib/store";
 import type { Book } from "@/lib/types";
 import { BookCover, Button, Sheet, inputClass } from "./ui";
 import { useI18n } from "@/lib/i18n";
 
 export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; onClose: () => void }) {
   const { t } = useI18n();
+  const { synced } = useStore();
+  const [adding, setAdding] = useState<string>();
+  const [addFailed, setAddFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Book[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -18,7 +22,7 @@ export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; 
     const timer = setTimeout(async () => {
       setState("loading");
       try {
-        setResults(await searchOpenLibrary(query, controller.signal));
+        setResults(await searchBooks(query, controller.signal));
         setState("idle");
       } catch (e) {
         if ((e as Error).name !== "AbortError") setState("error");
@@ -30,17 +34,29 @@ export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; 
     };
   }, [query]);
 
+  async function pick(book: Book) {
+    setAdding(book.id);
+    setAddFailed(false);
+    try {
+      onPick(await storeBook(book, synced));
+    } catch {
+      setAddFailed(true);
+    }
+    setAdding(undefined);
+  }
+
   return (
     <Sheet label={t("Add a book")} onClose={onClose}>
       <h2 className="mb-3 font-serif text-xl font-semibold">{t("Add a book")}</h2>
       <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by title, author or ISBN")} className={inputClass} />
-      <p className="mt-2 text-xs text-muted">{t("Searching Open Library, live.")}</p>
+      <p className="mt-2 text-xs text-muted">{t("Searching Google Books, live.")}</p>
       <div className="mt-3 space-y-2">
         {state === "loading" && <p className="py-4 text-center text-sm text-muted">{t("Searching…")}</p>}
-        {state === "error" && <p className="py-4 text-center text-sm text-danger">{t("Couldn't reach Open Library. Check your connection and try again.")}</p>}
+        {state === "error" && <p className="py-4 text-center text-sm text-danger">{t("Couldn't reach Google Books. Check your connection and try again.")}</p>}
+        {addFailed && <p role="alert" className="py-2 text-center text-sm text-danger">{t("Couldn't add that book. Try again.")}</p>}
         {query.trim().length >= 3 &&
           results.map((b) => (
-            <button key={b.id} onClick={() => onPick(b)} className="flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left active:bg-accent-soft">
+            <button key={b.id} onClick={() => pick(b)} disabled={!!adding} className="flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left active:bg-accent-soft disabled:opacity-60">
               <BookCover book={b} width={40} />
               <div className="min-w-0">
                 <p className="truncate font-medium">{b.title}</p>

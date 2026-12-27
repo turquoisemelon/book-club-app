@@ -2,23 +2,11 @@ import { msg } from "./i18n/translate";
 import type { Book } from "./types";
 
 export function coverUrl(book: Book, size: "S" | "M" | "L" = "M") {
-  if (book.cover) return book.cover;
+  if (size !== "L" && book.thumbnail) return book.thumbnail;
+  if (book.cover || book.thumbnail) return book.cover ?? book.thumbnail;
   if (book.coverId) return `https://covers.openlibrary.org/b/id/${book.coverId}-${size}.jpg?default=false`;
   if (book.isbn) return `https://covers.openlibrary.org/b/isbn/${book.isbn}-${size}.jpg?default=false`;
   return undefined;
-}
-
-// Shrinks a photo to a small JPEG so it fits in the browser's storage
-// (about 20 KB instead of several MB straight off a phone camera).
-export async function shrinkImage(file: File, maxHeight = 360): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxHeight / bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.8);
 }
 
 // Crops a photo to a centred square and shrinks it to a small JPEG, for
