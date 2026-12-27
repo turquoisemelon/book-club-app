@@ -2,6 +2,8 @@
 
 import { use, useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
+import { storeBook } from "@/lib/api/books";
+import { hasOldCover } from "@/lib/books";
 import { loadBook, storedBookId } from "@/lib/remote";
 import { shelfEntryFor, shelfLabel } from "@/lib/shelves";
 import { getSupabase } from "@/lib/supabase/client";
@@ -40,7 +42,10 @@ export default function BookPage({ params }: { params: Promise<{ id: string }> }
   }, [remoteId, key]);
 
   const current = outcome?.key === key ? outcome : undefined;
-  const book = remoteId ? current?.book : db.books.find((b) => b.id === asked || b.id === id);
+  const loaded = remoteId ? current?.book : db.books.find((b) => b.id === asked || b.id === id);
+  const fresh = useFreshCover(remoteId ? loaded : undefined);
+  // The answer has no description or publisher, so only its cover is used.
+  const book = loaded && fresh?.id === loaded.id ? { ...loaded, cover: fresh.cover } : loaded;
 
   return (
     <Page size="wide">
@@ -67,6 +72,25 @@ export default function BookPage({ params }: { params: Promise<{ id: string }> }
       </main>
     </Page>
   );
+}
+
+// Books added before the cover fix can have a large cover that's really a
+// scanned title page. Asking the server for the book again swaps that image;
+// until then (or if it fails) the page shows what it has.
+function useFreshCover(book: Book | undefined) {
+  const [fresh, setFresh] = useState<Book>();
+  const stale = book && hasOldCover(book.cover) && book.googleId ? book : undefined;
+  useEffect(() => {
+    if (!stale) return;
+    let live = true;
+    storeBook(stale, true)
+      .then((b) => live && setFresh(b))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [stale]);
+  return fresh;
 }
 
 function Details({ book }: { book: Book }) {

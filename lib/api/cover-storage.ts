@@ -9,9 +9,13 @@ function isPlaceholder(type: string, bytes: Uint8Array) {
   return type === "image/png" && bytes[25] === 0;
 }
 
+// "cover" was the large image saved before it came from Google's `fife`
+// resize, and can be a scanned title page; "large" replaced it.
+export type CoverName = "thumbnail" | "large";
+
 // Copies one Google Books image into Supabase Storage and returns its public
 // address, or null when Google has no such image. Needs the admin client.
-export async function saveCover(admin: SupabaseClient, link: string | undefined, googleId: string, name: "thumbnail" | "cover"): Promise<string | null> {
+export async function saveCover(admin: SupabaseClient, link: string | undefined, googleId: string, name: CoverName): Promise<string | null> {
   if (!link) return null;
   const res = await fetch(link, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`Google cover image returned ${res.status}`);

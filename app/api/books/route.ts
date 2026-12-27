@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { saveCover } from "@/lib/api/cover-storage";
+import { saveCover, type CoverName } from "@/lib/api/cover-storage";
 import { getGoogleBook, searchGoogleBooks } from "@/lib/api/google-books";
+import { hasOldCover } from "@/lib/books";
 import { BOOK_COLUMNS, bookFromRow, type BookRow } from "@/lib/book-rows";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseEnabled } from "@/lib/supabase/config";
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
   try {
     const existing = await find();
     if (existing.error) throw new Error(existing.error.message);
-    if (existing.data) return NextResponse.json(bookFromRow(existing.data));
+    if (existing.data && !hasOldCover(existing.data.cover)) return NextResponse.json(bookFromRow(existing.data));
 
     const admin = createSupabaseAdmin();
     if (!admin) {
@@ -46,12 +47,20 @@ export async function POST(request: NextRequest) {
 
     const { row, thumbnailLink, coverLink } = await getGoogleBook(googleId);
     // A missing image shouldn't stop someone adding the book.
-    const image = (link: string | undefined, name: "thumbnail" | "cover") =>
+    const image = (link: string | undefined, name: CoverName) =>
       saveCover(admin, link, googleId, name).catch((e: Error) => {
         console.error("Cover not saved:", e.message);
         return null;
       });
-    const [thumbnail, cover] = await Promise.all([image(thumbnailLink, "thumbnail"), image(coverLink, "cover")]);
+
+    if (existing.data) {
+      // Saved with an old large cover, which can be the wrong picture: swap it.
+      const cover = await image(coverLink, "large");
+      const fixed = await admin.from("books").update({ cover }).eq("id", existing.data.id).select(BOOK_COLUMNS).single<BookRow>();
+      return NextResponse.json(bookFromRow(fixed.error ? existing.data : fixed.data));
+    }
+
+    const [thumbnail, cover] = await Promise.all([image(thumbnailLink, "thumbnail"), image(coverLink, "large")]);
 
     const saved = await admin
       .from("books")
