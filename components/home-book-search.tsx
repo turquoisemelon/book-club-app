@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { searchBooks, storeBook } from "@/lib/api/books";
 import { shelfEntryFor, shelfLabel } from "@/lib/shelves";
 import { actions, useStore } from "@/lib/store";
 import type { Book } from "@/lib/types";
-import { BookCover, Button, Card, Pill, cx, inputClass } from "./ui";
+import { BookCover, Button, Card, Pill, inputClass } from "./ui";
 import { useI18n } from "@/lib/i18n";
 
 const MIN_LENGTH = 3;
@@ -14,14 +14,14 @@ const MIN_LENGTH = 3;
 type Outcome = { query: string; books: Book[]; failed?: boolean };
 
 // Book search on the home screen: looks books up in Google Books
-// (through /api/books), opens their page, or adds them to your shelf.
+// (through /api/books), opens their page without saving them, or adds them
+// to your shelf.
 export function HomeBookSearch() {
   const { db, synced, mutate } = useStore();
   const { t } = useI18n();
-  const router = useRouter();
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome>();
-  // The result being saved, whether to open it or to add it.
+  // The result being added to your shelf.
   const [adding, setAdding] = useState<string>();
   const [addFailed, setAddFailed] = useState(false);
   const inputId = useId();
@@ -59,24 +59,6 @@ export function HomeBookSearch() {
     setAdding(undefined);
   }
 
-  // Saves the book first, so its page can load it from the database.
-  async function open(book: Book) {
-    setAdding(book.id);
-    setAddFailed(false);
-    try {
-      const stored = await storeBook(book, synced);
-      if (!synced) {
-        mutate((d) => {
-          if (!d.books.some((b) => b.id === stored.id)) d.books.push(stored);
-        });
-      }
-      router.push(`/books/${encodeURIComponent(stored.id)}`);
-    } catch {
-      setAddFailed(true);
-      setAdding(undefined);
-    }
-  }
-
   return (
     <section className="mt-6">
       <label htmlFor={inputId} className="mb-2 block px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
@@ -104,10 +86,9 @@ export function HomeBookSearch() {
               const shelf = shelfEntryFor(db, book)?.shelf;
               return (
                 <li key={book.id} className="flex min-w-0 items-center gap-3">
-                  <button
-                    disabled={!!adding}
-                    onClick={() => open(book)}
-                    className={cx("-m-1.5 flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-paper active:bg-paper", adding === book.id && "opacity-60")}
+                  <Link
+                    href={`/books/${encodeURIComponent(book.id)}`}
+                    className="-m-1.5 flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-paper active:bg-paper"
                   >
                     <BookCover book={book} width={44} />
                     <span className="min-w-0 flex-1">
@@ -117,7 +98,7 @@ export function HomeBookSearch() {
                         {book.pages ? ` · ${t("{n} pages", { n: book.pages })}` : ""}
                       </span>
                     </span>
-                  </button>
+                  </Link>
                   {shelf ? (
                     <Pill tone="accent">{t(shelfLabel(shelf))}</Pill>
                   ) : (

@@ -35,3 +35,15 @@ export async function importBooks(books: Book[]): Promise<string[]> {
   if (!res.ok) throw new Error(`Adding the books returned ${res.status}`);
   return ((await res.json()) as { ids: string[] }).ids;
 }
+
+// A Google Books book for its page, without saving it. Undefined if Google has
+// no such book. Its id is "gb-<googleId>" unless it's already in the catalogue.
+export async function previewBook(googleId: string, signal?: AbortSignal): Promise<Book | undefined> {
+  const res = await fetch(`/api/books/google/${encodeURIComponent(googleId)}`, { signal });
+  if (res.status === 404) return undefined;
+  if (!res.ok) throw new Error(`Loading the book returned ${res.status}`);
+  return (await res.json()) as Book;
+}
+
+// The Google Books id in a book page address like /books/gb-<googleId>.
+export const googleIdFromPageId = (id: string) => /^gb-([\w-]{1,40})$/.exec(id)?.[1];
