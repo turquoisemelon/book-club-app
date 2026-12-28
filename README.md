@@ -53,6 +53,19 @@ Use `localhost:3000`, not `127.0.0.1:3000`: the sign-in cookie doesn't carry ove
 
 For the hosted project, see [docs/supabase-setup.md](docs/supabase-setup.md).
 
+## Tests
+
+Unit tests run on [Vitest](https://vitest.dev) and need no network, database or `.env` file.
+
+```bash
+npm test              # run once
+npm run test:watch    # re-run as you edit
+```
+
+They live in `tests/`, in folders that mirror `src/`. Tests run in Node by default; ones that need a browser start with `// @vitest-environment jsdom`.
+
+Pull requests to `main` run these tests and the pre-commit checks below (see `.github/workflows/ci.yml`).
+
 ## Pre-commit hooks
 
 Linting, type checking, secret scanning and basic file hygiene run on every commit through [pre-commit](https://pre-commit.com). Install it once (`brew install pre-commit` or `pipx install pre-commit`), then:
