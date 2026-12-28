@@ -7,12 +7,15 @@ import type { Book } from "@/lib/types";
 import { BookCover, Button, Sheet, inputClass } from "./ui";
 import { useI18n } from "@/lib/i18n";
 
-export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; onClose: () => void }) {
+// `current` turns the sheet into an edition picker for that book: it opens
+// already searching for it, shows each result's publisher and marks the
+// edition the club has now.
+export function BookSearch({ onPick, onClose, current }: { onPick: (book: Book) => void; onClose: () => void; current?: Book }) {
   const { t } = useI18n();
   const { synced } = useStore();
   const [adding, setAdding] = useState<string>();
   const [addFailed, setAddFailed] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(current ? `${current.title} ${current.author}` : "");
   const [results, setResults] = useState<Book[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
 
@@ -45,9 +48,13 @@ export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; 
     setAdding(undefined);
   }
 
+  const heading = current ? t("Change edition") : t("Add a book");
+  const isCurrent = (b: Book) => !!current?.googleId && b.googleId === current.googleId;
+
   return (
-    <Sheet label={t("Add a book")} onClose={onClose}>
-      <h2 className="mb-3 font-serif text-xl font-semibold">{t("Add a book")}</h2>
+    <Sheet label={heading} onClose={onClose}>
+      <h2 className="mb-3 font-serif text-xl font-semibold">{heading}</h2>
+      {current && <p className="mb-3 text-sm text-muted">{t("Pick another version of {title}. Everyone's reading progress and talk topics stay.", { title: current.title })}</p>}
       <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by title, author or ISBN")} className={inputClass} />
       <p className="mt-2 text-xs text-muted">{t("Searching Google Books, live.")}</p>
       <div className="mt-3 space-y-2">
@@ -56,7 +63,7 @@ export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; 
         {addFailed && <p role="alert" className="py-2 text-center text-sm text-danger">{t("Couldn't add that book. Try again.")}</p>}
         {query.trim().length >= 3 &&
           results.map((b) => (
-            <button key={b.id} onClick={() => pick(b)} disabled={!!adding} className="flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left active:bg-accent-soft disabled:opacity-60">
+            <button key={b.id} onClick={() => pick(b)} disabled={!!adding || isCurrent(b)} className="flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left active:bg-accent-soft disabled:opacity-60">
               <BookCover book={b} width={40} />
               <div className="min-w-0">
                 <p className="truncate font-medium">{b.title}</p>
@@ -64,6 +71,13 @@ export function BookSearch({ onPick, onClose }: { onPick: (book: Book) => void; 
                   {b.author}
                   {b.pages ? ` · ${t("{n} pages", { n: b.pages })}` : ""}
                 </p>
+                {current && (b.publisher || isCurrent(b)) && (
+                  <p className="truncate text-xs text-muted">
+                    {isCurrent(b) && <span className="font-medium text-accent">{t("Current edition")}</span>}
+                    {isCurrent(b) && b.publisher ? " · " : ""}
+                    {b.publisher}
+                  </p>
+                )}
               </div>
             </button>
           ))}

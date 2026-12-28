@@ -461,6 +461,20 @@ export const actions = {
     for (const m of club.members) m.progress = 0;
   },
 
+  // Swaps the current read for another edition of the same book. Unlike
+  // setCurrentRead, members keep their progress and the book's talk topics
+  // move over to the new edition.
+  changeCurrentEdition(db: DB, clubId: string, book: Book) {
+    const club = clubIn(db, clubId);
+    const old = club.currentBookId;
+    if (!old || !club.members.some((m) => m.userId === db.meId && m.role === "host")) return;
+    addBook(db, book);
+    if (book.id === old) return;
+    club.currentBookId = book.id;
+    for (const t of club.threads) if (t.bookId === old) t.bookId = book.id;
+    club.picks = club.picks?.filter((p) => p.bookId !== book.id);
+  },
+
   // Closes the current read. With a meeting time it goes into past reads;
   // without one (the club dropped it) it just stops being the current book.
   // Members' progress resets so the next book starts at 0%.

@@ -23,6 +23,7 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
   const { t, timeAgo } = useI18n();
   const [settingBook, setSettingBook] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [changingEdition, setChangingEdition] = useState(false);
   if (!club) return null;
 
   const next = club.meetups.find((m) => new Date(m.date) > new Date());
@@ -92,6 +93,9 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                         <button onClick={() => setFinishing(true)} className="text-sm font-medium text-accent">
                           {t("Finish this book")}
                         </button>
+                        <button onClick={() => setChangingEdition(true)} className="text-sm font-medium text-accent">
+                          {t("Change edition")}
+                        </button>
                       </div>
                     )}
                   </div>
@@ -125,6 +129,16 @@ export default function ClubHome({ params }: { params: Promise<{ id: string }> }
                 onPick={(picked) => {
                   mutate((d) => actions.setCurrentRead(d, id, picked));
                   setSettingBook(false);
+                }}
+              />
+            )}
+            {changingEdition && book && (
+              <BookSearch
+                current={book}
+                onClose={() => setChangingEdition(false)}
+                onPick={(picked) => {
+                  mutate((d) => actions.changeCurrentEdition(d, id, picked));
+                  setChangingEdition(false);
                 }}
               />
             )}
