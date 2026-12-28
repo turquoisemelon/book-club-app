@@ -26,7 +26,7 @@ function keysOf(node, file, problems) {
 
 const used = new Map();
 const problems = [];
-for (const dir of ["app", "components", "lib"]) {
+for (const dir of ["src"]) {
   for (const path of files(join(root, dir))) {
     if (path.includes("/lib/i18n/tr.ts")) continue;
     const file = path.slice(root.length);
@@ -47,8 +47,8 @@ for (const dir of ["app", "components", "lib"]) {
   }
 }
 
-const { tr } = await import(join(root, "lib/i18n/tr.ts")).catch(() => ({ tr: null }));
-const turkish = tr ?? Object.fromEntries([...readFileSync(join(root, "lib/i18n/tr.ts"), "utf8").matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")/gm)].map((m) => [JSON.parse(m[1]), JSON.parse(m[2])]));
+const { tr } = await import(join(root, "src/lib/i18n/tr.ts")).catch(() => ({ tr: null }));
+const turkish = tr ?? Object.fromEntries([...readFileSync(join(root, "src/lib/i18n/tr.ts"), "utf8").matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")/gm)].map((m) => [JSON.parse(m[1]), JSON.parse(m[2])]));
 
 const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 const missing = [...used].filter(([key]) => !(key in turkish));
