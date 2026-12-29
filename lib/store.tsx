@@ -461,10 +461,10 @@ export const actions = {
     for (const m of club.members) m.progress = 0;
   },
 
-  // Swaps the current read for another edition of the same book. Unlike
+  // Swaps the current read for another edition, or fixes a wrong pick. Unlike
   // setCurrentRead, members keep their progress and the book's talk topics
-  // move over to the new edition.
-  changeCurrentEdition(db: DB, clubId: string, book: Book) {
+  // move over to the new book.
+  changeCurrentRead(db: DB, clubId: string, book: Book) {
     const club = clubIn(db, clubId);
     const old = club.currentBookId;
     if (!old || !club.members.some((m) => m.userId === db.meId && m.role === "host")) return;

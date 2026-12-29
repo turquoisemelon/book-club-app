@@ -7,9 +7,9 @@ import type { Book } from "@/lib/types";
 import { BookCover, Button, Sheet, inputClass } from "./ui";
 import { useI18n } from "@/lib/i18n";
 
-// `current` turns the sheet into an edition picker for that book: it opens
-// already searching for it, shows each result's publisher and marks the
-// edition the club has now.
+// `current` turns the sheet into a picker for replacing that book: it opens
+// already searching for it (to find other editions), shows each result's
+// publisher and marks the edition the club has now.
 export function BookSearch({ onPick, onClose, current }: { onPick: (book: Book) => void; onClose: () => void; current?: Book }) {
   const { t } = useI18n();
   const { synced } = useStore();
@@ -48,13 +48,13 @@ export function BookSearch({ onPick, onClose, current }: { onPick: (book: Book) 
     setAdding(undefined);
   }
 
-  const heading = current ? t("Change edition") : t("Add a book");
+  const heading = current ? t("Change book") : t("Add a book");
   const isCurrent = (b: Book) => !!current?.googleId && b.googleId === current.googleId;
 
   return (
     <Sheet label={heading} onClose={onClose}>
       <h2 className="mb-3 font-serif text-xl font-semibold">{heading}</h2>
-      {current && <p className="mb-3 text-sm text-muted">{t("Pick another version of {title}. Everyone's reading progress and talk topics stay.", { title: current.title })}</p>}
+      {current && <p className="mb-3 text-sm text-muted">{t("Pick another edition of {title}, or search for a different book. Everyone's reading progress and talk topics stay.", { title: current.title })}</p>}
       <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by title, author or ISBN")} className={inputClass} />
       <p className="mt-2 text-xs text-muted">{t("Searching Google Books, live.")}</p>
       <div className="mt-3 space-y-2">
