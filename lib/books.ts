@@ -1,6 +1,11 @@
 import { msg } from "./i18n/translate";
 import type { Book } from "./types";
 
+// True for a large cover stored under its first name, google/<id>/cover. Those
+// came from a Google zoom level that can be a scanned title page instead of the
+// front cover; POST /api/books swaps them for a new image.
+export const hasOldCover = (cover: string | null | undefined) => !!cover && /\/google\/[\w-]+\/cover$/.test(cover);
+
 export function coverUrl(book: Book, size: "S" | "M" | "L" = "M") {
   if (size !== "L" && book.thumbnail) return book.thumbnail;
   if (book.cover || book.thumbnail) return book.cover ?? book.thumbnail;

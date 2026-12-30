@@ -31,16 +31,19 @@ async function get<T>(path: string, params: Record<string, string>, signal?: Abo
 
 const isbn = (v: Volume, type: "ISBN_13" | "ISBN_10") => v.volumeInfo.industryIdentifiers?.find((i) => i.type === type)?.identifier;
 
-// The volume's cover at another size: zoom 1 is about 128px wide, zoom 3 about
-// 575px. `imgtk` is a token for one zoom level only, so it has to go.
-function imageLink(v: Volume, zoom: 1 | 3): string | undefined {
+// The volume's cover, small (about 128px wide) or large (up to 600 x 900).
+// The large one asks Google to resize the front cover with `fife`; a higher
+// `zoom` can return a scanned title page or "image not available" instead.
+// `imgtk` is a token for one size only, so it has to go.
+function imageLink(v: Volume, size: "small" | "large"): string | undefined {
   const link = v.volumeInfo.imageLinks?.thumbnail ?? v.volumeInfo.imageLinks?.smallThumbnail;
   if (!link) return undefined;
   const url = new URL(link);
   url.protocol = "https:";
   url.searchParams.delete("edge");
   url.searchParams.delete("imgtk");
-  url.searchParams.set("zoom", String(zoom));
+  url.searchParams.set("zoom", "1");
+  if (size === "large") url.searchParams.set("fife", "w600-h900");
   return url.toString();
 }
 
@@ -65,7 +68,7 @@ export async function searchGoogleBooks(query: string, signal?: AbortSignal): Pr
         googleId: v.id,
         title: v.volumeInfo.title,
         author: v.volumeInfo.authors?.[0] ?? "Unknown author",
-        thumbnail: imageLink(v, 1),
+        thumbnail: imageLink(v, "small"),
         isbn: isbn(v, "ISBN_13") ?? isbn(v, "ISBN_10"),
         isbn10: isbn(v, "ISBN_10"),
         publisher: v.volumeInfo.publisher,
@@ -109,7 +112,7 @@ export async function getGoogleBook(id: string, signal?: AbortSignal) {
       isbn10: isbn(v, "ISBN_10") ?? null,
       page_count: info.printedPageCount || info.pageCount || null,
     },
-    thumbnailLink: imageLink(v, 1),
-    coverLink: imageLink(v, 3),
+    thumbnailLink: imageLink(v, "small"),
+    coverLink: imageLink(v, "large"),
   };
 }
